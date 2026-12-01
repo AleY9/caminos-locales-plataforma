@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.4.9 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.5.0 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,17 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.5.0
+* «Ver cómo queda»: la tarjeta de muestra es igual a la tarjeta real del listado (lección del 01/12: Aurora esperaba
+  ver la breve descripción y la tarjeta real mostraba el comienzo de la descripción).
+  Emprendimiento: foto 5:4, título y breve descripción (o el comienzo de la descripción); sin lugar ni chips.
+  Alojamiento: título, emprendimiento · localidad y el comienzo de la descripción; sin precio.
+  Experiencia: cuándo, título, quién y dónde, y la breve (o el comienzo de la descripción); sin precio.
+  cl_tarjeta_extracto(): 30 palabras, como el «Extracto» de Bricks.
+* Panel: aviso si la descripción empieza con la misma frase que la breve descripción (emprendimiento y experiencia).
+* Después de publicar (mensaje en pantalla y correo): «¿Algo no salió como esperabas? Contanos en el Buzón de
+  sugerencias» (cl_buzon_invitacion).
+
 1.4.9
 * Rubro nuevo «Talleres y asesorías» (slug talleres-y-asesorias; se crea una vez, opción clp_rubro_talleres_149):
   quien va a otros predios a enseñar o asesorar. Pide la zona de trabajo como los otros servicios que se trasladan.

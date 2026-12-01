@@ -689,6 +689,7 @@ add_action( 'transition_post_status', function ( $nuevo, $viejo, $post ) {
 		'Hola, ' . $autor->display_name . ":\n\n" .
 		'«' . $post->post_title . '» ya se ve en Caminos Locales:' . "\n" . get_permalink( $post ) . "\n\n" .
 		'Podés editarlo cuando quieras desde tu panel: ' . home_url( '/panel/alojamientos/' ) . "\n\n" .
+		( function_exists( 'cl_buzon_invitacion' ) ? cl_buzon_invitacion( false ) : '' ) .
 		"Gracias por sumarte.\nCaminos Locales"
 	);
 }, 10, 3 );
@@ -1111,7 +1112,7 @@ add_shortcode( 'cl_panel_aloj_vista', function () {
 </style>
 <div class="clv">
 	<?php if ( ! empty( $_GET['listo'] ) && 'publish' === $estado ) : ?>
-		<div class="clv-msg clv-info"><strong>¡Listo, tu alojamiento ya está publicado! ✓</strong><br>Ya se ve en Caminos Locales. Podés seguir cambiándolo cuando quieras.</div>
+		<div class="clv-msg clv-info"><strong>¡Listo, tu alojamiento ya está publicado! ✓</strong><br>Ya se ve en Caminos Locales. Podés seguir cambiándolo cuando quieras.<?php echo function_exists( 'cl_buzon_invitacion' ) ? cl_buzon_invitacion() : ''; // phpcs:ignore ?></div>
 	<?php elseif ( ! empty( $_GET['enviado'] ) ) : ?>
 		<div class="clv-msg clv-info"><strong>¡Listo, lo enviaste! ✓</strong><br>Tu alojamiento está en revisión. Te avisamos por email cuando esté publicado, normalmente en 1 o 2 días.</div>
 	<?php elseif ( ! empty( $_GET['publicado'] ) && 'publish' === $estado ) : ?>
@@ -1129,10 +1130,12 @@ add_shortcode( 'cl_panel_aloj_vista', function () {
 		<div class="clv-card">
 			<div class="clv-foto"<?php echo $foto ? ' style="background-image:url(' . esc_url( $foto ) . ')"' : ''; ?>><?php echo $foto ? '' : 'Sin foto principal'; ?></div>
 			<div class="clv-body">
-				<?php if ( $linea ) : ?><div class="clv-lugar"><?php echo esc_html( implode( ' · ', $linea ) ); ?></div><?php endif; ?>
+				<?php // 1.5.0: igual que la tarjeta real de Alojamientos: título, emprendimiento · localidad y el comienzo de la descripción. ?>
 				<h2 class="clv-tit"><?php echo esc_html( get_the_title( $id ) ); ?></h2>
-				<?php if ( $emp ) : ?><div style="font-size:15px;color:#3d4b49"><?php echo esc_html( get_the_title( $emp ) ); ?></div><?php endif; ?>
-				<?php if ( $precio ) : ?><div style="font-size:15px;font-weight:700;color:#1f4645"><?php echo esc_html( $precio ); ?></div><?php endif; ?>
+				<?php $tlug = array_filter( array( $emp ? get_the_title( $emp ) : '', trim( (string) get_post_meta( $id, 'localidad', true ) ) ) ); ?>
+				<?php if ( $tlug ) : ?><div style="font-size:15px;color:#3d4b49"><?php echo esc_html( implode( ' · ', $tlug ) ); ?></div><?php endif; ?>
+				<?php $text = function_exists( 'cl_tarjeta_extracto' ) ? cl_tarjeta_extracto( $id ) : ''; ?>
+				<?php if ( $text ) : ?><p style="font-size:15px;line-height:1.45;color:#3d4b49;margin:0"><?php echo esc_html( $text ); ?></p><?php endif; ?>
 			</div>
 		</div>
 	</div>
