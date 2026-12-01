@@ -921,12 +921,7 @@ add_action( 'bricks/form/custom_action', function ( $form ) {
 		return $error( 'No tenés permiso para editar esta ficha.' );
 	}
 
-	// 1.4.0: la breve descripción es obligatoria solo en la ficha completa (en Bricks ya no lleva «obligatorio»,
-	// porque en las fichas simples el campo no se muestra).
-	if ( 'presentacion' === $paso && array_key_exists( 'form-field-clbrev', $f ) && '' === trim( (string) $f['form-field-clbrev'] )
-		&& ( ! function_exists( 'cl_panel_tipo' ) || 'completa' === cl_panel_tipo( $emp_id ) ) ) {
-		return $error( 'Escribí la breve descripción.' );
-	}
+	// 1.5.0: la breve descripción es opcional en todas las fichas (antes, obligatoria en la ficha completa).
 
 	// Con Actividades y experiencias, hace falta al menos una Forma de andar.
 	$con_rubro = 'actividades' === $paso && array_key_exists( 'form-field-clrubr', $f );
@@ -1142,7 +1137,6 @@ function cl_panel_qs( $emp_id ) {
 function cl_panel_progreso( $id ) {
 	$chk = array(
 		'nombre'                 => get_the_title( $id ),
-		'breve descripción'      => get_field( 'breve_descripcion', $id, false ),
 		'descripción'            => trim( wp_strip_all_tags( get_post_field( 'post_content', $id ) ) ),
 		'quiénes somos'          => get_field( 'quienes_somos', $id, false ),
 		'actividades'            => get_field( 'actividades_descripcion', $id, false ),
@@ -1166,7 +1160,7 @@ function cl_panel_progreso( $id ) {
 	// Ficha compacta (1.1.0): sin «Quiénes somos»; la foto puede ser el logo.
 	// 1.4.0: sin la breve (se arma sola) ni el mapa (quien trabaja a domicilio no tiene).
 	if ( function_exists( 'cl_es_servicio' ) && cl_es_servicio( $id ) ) {
-		unset( $chk['quiénes somos'], $chk['breve descripción'], $chk['mapa'] );
+		unset( $chk['quiénes somos'], $chk['mapa'] ); // 1.5.0: la breve ya no cuenta (es opcional)
 		$chk = array( 'foto o logo' => $chk['foto principal'] ? $chk['foto principal'] : get_post_meta( $id, 'imagen_extra', true ) ) + $chk;
 		unset( $chk['foto principal'] );
 	}
@@ -1343,7 +1337,6 @@ function cl_panel_revision_chequeo_base( $id ) {
 	}
 	$oblig = array(
 		array( 'Nombre', '' !== trim( get_the_title( $id ) ), 'presentacion' ),
-		array( 'Breve descripción', '' !== trim( (string) get_field( 'breve_descripcion', $id, false ) ), 'presentacion' ),
 		array( 'Descripción de la propuesta', '' !== trim( wp_strip_all_tags( get_post_field( 'post_content', $id ) ) ), 'presentacion' ),
 		array( '¿Qué ofrecés?', ! is_wp_error( $rubros ) && ! empty( $rubros ), 'actividades' ),
 		array( 'Región y localidad', ! is_wp_error( $region ) && $region && '' !== trim( (string) get_field( 'localidad', $id, false ) ), 'ubicacion' ),
@@ -1357,7 +1350,7 @@ function cl_panel_revision_chequeo_base( $id ) {
 	// 1.4.0: fichas simples. Para publicar alcanza con nombre, qué ofrece, región y localidad y un contacto.
 	$tipo = function_exists( 'cl_panel_tipo' ) ? cl_panel_tipo( $id ) : 'completa';
 	if ( 'completa' !== $tipo ) {
-		$oblig = array( $oblig[0], $oblig[3], $oblig[4], $oblig[5] );
+		$oblig = array( $oblig[0], $oblig[2], $oblig[3], $oblig[4] ); // 1.5.0: sin la breve (ahora opcional)
 		if ( 'servicio' === $tipo ) {
 			$suger = array(
 				array( 'Descripción de tu servicio', '' !== trim( wp_strip_all_tags( get_post_field( 'post_content', $id ) ) ), 'presentacion' ),
@@ -1369,9 +1362,12 @@ function cl_panel_revision_chequeo_base( $id ) {
 		return array( $oblig, $suger );
 	}
 	if ( $con_act ) {
-		array_splice( $oblig, 4, 0, array( array( '¿Qué se puede hacer en tu lugar?', ! empty( $cats ), 'actividades' ) ) );
+		array_splice( $oblig, 3, 0, array( array( '¿Qué se puede hacer en tu lugar?', ! empty( $cats ), 'actividades' ) ) );
 	}
-	$suger = array( array( 'Mapa', '' !== trim( (string) get_field( 'ubicacion', $id, false ) ), 'ubicacion' ) );
+	$suger = array(
+		array( 'Breve descripción', '' !== trim( (string) get_field( 'breve_descripcion', $id, false ) ), 'presentacion' ), // 1.5.0: opcional
+		array( 'Mapa', '' !== trim( (string) get_field( 'ubicacion', $id, false ) ), 'ubicacion' ),
+	);
 	if ( ! function_exists( 'cl_es_servicio' ) || ! cl_es_servicio( $id ) ) {
 		$suger[] = array( 'Dirección', '' !== trim( (string) get_field( 'direccion_o_punto_de_encuentro', $id, false ) ), 'ubicacion' );
 	}
@@ -1533,9 +1529,24 @@ add_action( 'transition_post_status', function ( $nuevo, $viejo, $post ) {
 		'Hola, ' . $autor->display_name . ":\n\n" .
 		'«' . $post->post_title . '» ya se ve en Caminos Locales:' . "\n" . get_permalink( $post ) . "\n\n" .
 		'Podés seguir editándola cuando quieras desde tu panel: ' . home_url( '/panel/' ) . "\n\n" .
+		cl_buzon_invitacion( false ) .
 		"Gracias por sumarte.\nCaminos Locales"
 	);
 }, 10, 3 );
+
+// 1.5.0: el texto de las tarjetas reales cuando no hay breve descripción (Bricks «Extracto», 30 palabras).
+function cl_tarjeta_extracto( $id, $palabras = 30 ) {
+	$t = wp_strip_all_tags( strip_shortcodes( (string) get_post_field( 'post_content', $id ) ) );
+	return wp_trim_words( $t, $palabras, '…' );
+}
+
+// 1.5.0: después de publicar, invitación a contar qué no salió como esperaban (Buzón de sugerencias).
+function cl_buzon_invitacion( $html = true ) {
+	$url = home_url( '/panel/sugerencias/' );
+	return $html
+		? '<br><span style="font-weight:400">¿Algo no salió como esperabas? <a href="' . esc_url( $url ) . '" style="color:inherit;font-weight:700">Contanos en el Buzón de sugerencias</a>.</span>'
+		: "¿Algo no salió como esperabas? Contanos en el Buzón de sugerencias: " . $url . "\n\n";
+}
 
 // [cl_panel_vista] — tarjeta como se ve en el listado, lista de "Antes de publicar" y botón.
 add_shortcode( 'cl_panel_vista', function () {
@@ -1583,7 +1594,7 @@ add_shortcode( 'cl_panel_vista', function () {
 <style>
 .clv{display:flex;flex-direction:column;gap:20px;font-family:'Source Sans 3',system-ui,sans-serif;color:#23302f}
 .clv-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(31,70,69,.12)}
-.clv-foto{aspect-ratio:16/10;background:#eeeae1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#7a8583;font-size:14px}
+.clv-foto{aspect-ratio:5/4;background:#eeeae1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#7a8583;font-size:14px}
 .clv-body{padding:16px;display:flex;flex-direction:column;gap:6px}
 .clv-lugar{font-size:13px;font-weight:700;color:#9a6055;text-transform:uppercase;letter-spacing:.3px}
 .clv-tit{font-family:Montserrat,sans-serif;font-weight:700;font-size:20px;color:#1f4645;margin:0}
@@ -1606,9 +1617,9 @@ add_shortcode( 'cl_panel_vista', function () {
 	<?php if ( ! empty( $_GET['oculta'] ) && 'draft' === $estado ) : ?>
 		<div class="clv-msg clv-info"><strong>Listo, tu ficha ya no se ve en la web.</strong><br>Quedó en borrador. Para mostrarla de nuevo, tocá «Publicar».</div>
 	<?php elseif ( ! empty( $_GET['publicada'] ) && 'publish' === $estado && $faltan_oblig ) : ?>
-		<div class="clv-msg clv-info"><strong>¡Listo, tu perfil ya se ve en la web! ✓</strong><br>Aparece como «Perfil en construcción». Cuando completes lo que falta, la marca se va sola.</div>
+		<div class="clv-msg clv-info"><strong>¡Listo, tu perfil ya se ve en la web! ✓</strong><br>Aparece como «Perfil en construcción». Cuando completes lo que falta, la marca se va sola.<?php echo cl_buzon_invitacion(); // phpcs:ignore ?></div>
 	<?php elseif ( ! empty( $_GET['publicada'] ) && 'publish' === $estado ) : ?>
-		<div class="clv-msg clv-info"><strong>¡Listo, tu ficha ya está publicada! ✓</strong><br>Ya se ve en Caminos Locales. Podés seguir cambiándola cuando quieras.</div>
+		<div class="clv-msg clv-info"><strong>¡Listo, tu ficha ya está publicada! ✓</strong><br>Ya se ve en Caminos Locales. Podés seguir cambiándola cuando quieras.<?php echo cl_buzon_invitacion(); // phpcs:ignore ?></div>
 	<?php elseif ( ! empty( $_GET['enviado'] ) ) : ?>
 		<div class="clv-msg clv-info"><strong>¡Listo, la enviaste! ✓</strong><br>Tu ficha está en revisión. Te avisamos por email cuando esté publicada, normalmente en 1 o 2 días.</div>
 	<?php elseif ( ! empty( $_GET['faltan'] ) ) : ?>
@@ -1630,12 +1641,10 @@ add_shortcode( 'cl_panel_vista', function () {
 				}
 				?></div>
 			<div class="clv-body">
-				<?php if ( $lugar ) : ?><div class="clv-lugar"><?php echo esc_html( $lugar ); ?></div><?php endif; ?>
+				<?php // 1.5.0: igual que la tarjeta real de Emprendimientos e Inicio: título y breve descripción (o el comienzo de la descripción). ?>
 				<h2 class="clv-tit"><?php echo esc_html( get_the_title( $id ) ); ?></h2>
-				<p class="clv-breve"><?php echo esc_html( (string) get_field( 'breve_descripcion', $id, false ) ); ?></p>
-				<?php if ( ! is_wp_error( $cats ) && $cats ) : ?>
-					<div class="clv-chips"><?php foreach ( $cats as $c ) { echo '<span class="clv-chip">' . esc_html( $c->name ) . '</span>'; } ?></div>
-				<?php endif; ?>
+				<?php $tbreve = function_exists( 'cl_breve' ) ? cl_breve( $id ) : ''; ?>
+				<p class="clv-breve"><?php echo esc_html( '' !== $tbreve ? $tbreve : cl_tarjeta_extracto( $id ) ); ?></p>
 			</div>
 		</div>
 	</div>

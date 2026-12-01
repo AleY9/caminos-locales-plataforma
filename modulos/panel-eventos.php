@@ -1049,6 +1049,7 @@ add_action( 'transition_post_status', function ( $nuevo, $viejo, $post ) {
 		'Hola, ' . $autor->display_name . ":\n\n" .
 		'«' . $post->post_title . '» ya está publicada en Caminos Locales:' . "\n" . get_permalink( $post ) . "\n\n" .
 		'Podés editarla desde tu panel: ' . cl_ev_pag( CL_EV_PAG_LISTA ) . "\n\n" .
+		( function_exists( 'cl_buzon_invitacion' ) ? cl_buzon_invitacion( false ) : '' ) .
 		"Gracias por sumarte.\nCaminos Locales"
 	);
 }, 10, 3 );
@@ -1420,7 +1421,7 @@ add_shortcode( 'cl_panel_ev_vista', function () {
 </style>
 <div class="clv">
 	<?php if ( ! empty( $_GET['listo'] ) && 'publish' === $estado ) : ?>
-		<div class="clv-msg clv-info"><strong>¡Listo, tu experiencia ya está publicada! ✓</strong><br>Ya se ve en Caminos Locales. Podés seguir cambiándola cuando quieras.</div>
+		<div class="clv-msg clv-info"><strong>¡Listo, tu experiencia ya está publicada! ✓</strong><br>Ya se ve en Caminos Locales. Podés seguir cambiándola cuando quieras.<?php echo function_exists( 'cl_buzon_invitacion' ) ? cl_buzon_invitacion() : ''; // phpcs:ignore ?></div>
 	<?php elseif ( ! empty( $_GET['enviado'] ) ) : ?>
 		<div class="clv-msg clv-info"><strong>¡Listo, la enviaste! ✓</strong><br>Tu experiencia está en revisión. Te avisamos por email cuando esté publicada, normalmente en 1 o 2 días.</div>
 	<?php elseif ( ! empty( $_GET['publicada'] ) && 'publish' === $estado ) : ?>
@@ -1439,9 +1440,12 @@ add_shortcode( 'cl_panel_ev_vista', function () {
 			<?php echo cl_ev_img_html( $id, 'medium_large', 'clv-foto', 'Sin foto principal ni afiche' ); // phpcs:ignore ?>
 			<div class="clv-body">
 				<div class="clv-lugar"><?php echo cl_ev_cuando_corto( $id ); // phpcs:ignore ?></div>
+				<?php // 1.5.0: igual que la tarjeta real de Experiencias: cuándo, título, quién y dónde, y la breve (o el comienzo de la descripción). ?>
 				<h2 class="clv-tit"><?php echo esc_html( get_the_title( $id ) ); ?></h2>
-				<?php if ( $breve ) : ?><div style="font-size:15px;color:#3d4b49"><?php echo esc_html( $breve ); ?></div><?php endif; ?>
-				<?php if ( $precio ) : ?><div style="font-size:15px;font-weight:700;color:#1f4645"><?php echo esc_html( $precio ); ?></div><?php endif; ?>
+				<?php $tdon = cl_ev_donde( $id ); ?>
+				<?php if ( $tdon ) : ?><div style="font-size:15px;color:#3d4b49"><?php echo esc_html( $tdon ); ?></div><?php endif; ?>
+				<?php $text = function_exists( 'cl_breve' ) ? cl_breve( $id ) : $breve; ?>
+				<?php if ( $text ) : ?><p style="font-size:15px;line-height:1.45;color:#3d4b49;margin:0"><?php echo esc_html( $text ); ?></p><?php endif; ?>
 			</div>
 		</div>
 	</div>
