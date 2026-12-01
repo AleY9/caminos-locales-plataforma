@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.4.8 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.4.9 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,15 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.4.9
+* Rubro nuevo «Talleres y asesorías» (slug talleres-y-asesorias; se crea una vez, opción clp_rubro_talleres_149):
+  quien va a otros predios a enseñar o asesorar. Pide la zona de trabajo como los otros servicios que se trasladan.
+  Ícono en el filtro de Servicios locales.
+* «¿Qué ofrecés?» en tres grupos con título (los agrega el panel antes de la primera opción de cada grupo; el orden
+  de las opciones lo da Bricks): «Recibís gente en tu lugar» (Alojamiento, Actividades y experiencias) · «Producís o
+  cocinás» (Comida, Productos locales) · «Vas a donde te necesitan» (Guía local, Talleres y asesorías, Transporte
+  local, Servicios para alojamientos, Construcción y oficios).
+
 1.4.8
 * Hero de las fichas (includes/hero.php): {echo:cl_hero_vertical} da '1' si la foto principal es vertical o casi
   cuadrada (ancho menor a 1,2 veces el alto). En Bricks es el atributo data-vertical de la sección del hero; con '1',

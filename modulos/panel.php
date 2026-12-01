@@ -245,7 +245,7 @@ add_action( 'wp_footer', function () {
 	window.addEventListener('beforeunload', function(e){ if (sucio && !enviando) { e.preventDefault(); e.returnValue = ''; } });
 })();
 </script>
-<style>.clp-rdesc{display:block;font-size:14px;color:#5b6a68;line-height:1.35;margin-top:2px}.clp-mas{border:1px solid #e0dacd;border-radius:12px;background:#fbfaf6;padding:0 14px;margin-bottom:20px}.clp-mas>summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:#1f4645;cursor:pointer}.clp-mas-tit{display:none}.clp-mas[open]>summary .clp-mas-ab,.clp-mas:not([open])>summary .clp-mas-ce{display:none}.clp-mas-ayu{font-size:14px;line-height:1.45;color:#5b6a68;margin:0 0 10px}.clp-mas-aviso{background:#fdf0d5;color:#5c3a00;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4;margin:4px 0 8px}.clp-mas-menos{display:block;margin:4px 0 14px;padding:0;border:0;background:none;color:#9a6055;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}.brxe-form legend,.brxe-form .form-group>.label{text-transform:none!important;letter-spacing:0!important;font-weight:700;font-size:16px;color:#23302f;margin-bottom:6px}</style>
+<style>.brxe-form .options-wrapper li.clp-rgrupo{flex-basis:100%!important;min-height:0!important;display:block!important;margin:14px 0 -2px;font-size:15px;font-weight:700;color:#1f4645}.brxe-form .options-wrapper li.clp-rgrupo:first-child{margin-top:0}.clp-rgrupo span{font-weight:400;color:#5b6a68}.clp-rdesc{display:block;font-size:14px;color:#5b6a68;line-height:1.35;margin-top:2px}.clp-mas{border:1px solid #e0dacd;border-radius:12px;background:#fbfaf6;padding:0 14px;margin-bottom:20px}.clp-mas>summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:#1f4645;cursor:pointer}.clp-mas-tit{display:none}.clp-mas[open]>summary .clp-mas-ab,.clp-mas:not([open])>summary .clp-mas-ce{display:none}.clp-mas-ayu{font-size:14px;line-height:1.45;color:#5b6a68;margin:0 0 10px}.clp-mas-aviso{background:#fdf0d5;color:#5c3a00;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4;margin:4px 0 8px}.clp-mas-menos{display:block;margin:4px 0 14px;padding:0;border:0;background:none;color:#9a6055;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}.brxe-form legend,.brxe-form .form-group>.label{text-transform:none!important;letter-spacing:0!important;font-weight:700;font-size:16px;color:#23302f;margin-bottom:6px}</style>
 <script>
 (function(){
 	// Paso «Qué ofrecés»: el rubro decide qué preguntas se ven.
@@ -253,6 +253,17 @@ add_action( 'wp_footer', function () {
 	var cajas = document.querySelectorAll('form.brxe-form input[name="form-field-clrubr[]"]');
 	if (!cajas.length) { return; }
 	var form = cajas[0].form;
+	// 1.4.9: títulos de los tres grupos, antes de la primera opción de cada uno (el orden lo da Bricks).
+	R.grupos.forEach(function(gr){
+		var primera = null;
+		[].forEach.call(cajas, function(c){ if (!primera && gr.ids.indexOf(String(c.value)) > -1) { primera = c; } });
+		var li = primera && primera.closest('li');
+		if (!li || li.previousElementSibling && li.previousElementSibling.classList.contains('clp-rgrupo')) { return; }
+		var t = document.createElement('li'); t.className = 'clp-rgrupo';
+		t.textContent = gr.titulo;
+		if (gr.nota) { var n = document.createElement('span'); n.textContent = ' ' + gr.nota; t.appendChild(n); }
+		li.parentNode.insertBefore(t, li);
+	});
 	[].forEach.call(cajas, function(c){
 		var d = R.desc[c.value]; if (!d) { return; }
 		var l = (c.id && form.querySelector('label[for="' + c.id + '"]')) || c.parentNode;
@@ -321,10 +332,21 @@ function cl_panel_rubros_js() {
 			$desc[ $t->term_id ] = wp_strip_all_tags( $t->description );
 		}
 	}
+	// 1.4.9: grupos de «¿Qué ofrecés?» (por dónde se da cada cosa).
+	$ids    = function ( $slugs ) {
+		return array_values( array_filter( array_map( function ( $s ) { return (string) cl_panel_rubro_id( $s ); }, $slugs ) ) );
+	};
+	$moviles = function_exists( 'cl_srv_rubros_moviles' ) ? cl_srv_rubros_moviles() : array();
+	$grupos  = array(
+		array( 'titulo' => 'Recibís gente en tu lugar', 'ids' => $ids( array( 'alojamiento', 'actividades-y-experiencias' ) ) ),
+		array( 'titulo' => 'Producís o cocinás', 'nota' => '(en tu lugar, en un local o a pedido)', 'ids' => $ids( array( 'comida', 'productos-locales' ) ) ),
+		array( 'titulo' => 'Vas a donde te necesitan', 'ids' => $ids( $moviles ) ),
+	);
 	return array(
 		'alojamiento' => cl_panel_rubro_id( 'alojamiento' ),
 		'actividades' => cl_panel_rubro_id( 'actividades-y-experiencias' ),
 		'desc'        => $desc,
+		'grupos'      => $grupos,
 	);
 }
 

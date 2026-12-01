@@ -79,8 +79,25 @@ function cl_srv_con_ficha_completa( $id ) {
 // A la que recibe visitantes (Alojamiento o Actividades), solo si además ofrece un servicio que se traslada:
 // Comida o Productos locales junto a un alojamiento se ofrecen en el lugar, y la zona es su localidad.
 function cl_srv_rubros_moviles() {
-	return array( 'transporte-local', 'guia', 'servicios-para-alojamientos', 'construccion-y-oficios' );
+	return array( 'transporte-local', 'guia', 'talleres-y-asesorias', 'servicios-para-alojamientos', 'construccion-y-oficios' );
 }
+
+// 1.4.9: rubro «Talleres y asesorías» (se va a otros predios a enseñar o asesorar). Se crea una vez.
+// Los grupos de «¿Qué ofrecés?» en el panel (títulos que agrega modulos/panel.php):
+// en tu lugar (turismo) · producís o cocinás (el resto) · vas a donde te necesitan (los móviles).
+function cl_srv_rubro_talleres_crear() {
+	if ( get_option( 'clp_rubro_talleres_149' ) || ! taxonomy_exists( 'rubro' ) ) {
+		return;
+	}
+	if ( ! term_exists( 'talleres-y-asesorias', 'rubro' ) ) {
+		wp_insert_term( 'Talleres y asesorías', 'rubro', array(
+			'slug'        => 'talleres-y-asesorias',
+			'description' => 'Vas a otros predios a enseñar o asesorar: talleres, charlas, recorridos técnicos (huerta, bambú, bioconstrucción…)',
+		) );
+	}
+	update_option( 'clp_rubro_talleres_149', 1, false );
+}
+add_action( 'init', 'cl_srv_rubro_talleres_crear', 40 );
 
 // Por el rubro: ficha de servicio o un servicio que se traslada. Sin preguntar nada.
 function cl_srv_pide_zona_por_rubro( $id ) {
@@ -418,6 +435,7 @@ function cl_srv_icono( $slug ) {
 		'transporte-local'            => '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
 		'servicios-para-alojamientos' => '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
 		'construccion-y-oficios'      => '<path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+		'talleres-y-asesorias'        => '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
 		'productos-locales'           => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
 		'salida-aloj'                 => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
 		'salida-exp'                  => '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>',
