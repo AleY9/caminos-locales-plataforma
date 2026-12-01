@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.4.7 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.4.8 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,13 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.4.8
+* Hero de las fichas (includes/hero.php): {echo:cl_hero_vertical} da '1' si la foto principal es vertical o casi
+  cuadrada (ancho menor a 1,2 veces el alto). En Bricks es el atributo data-vertical de la sección del hero; con '1',
+  en escritorio el fondo es la misma foto difuminada y la foto entera va a la derecha (CSS del bloque cl-hero).
+* Panel, paso Fotos: la ayuda de la foto principal (emprendimiento, alojamiento y experiencia) pide una foto
+  horizontal («con el celular acostado»).
+
 1.4.7
 * Zona de trabajo: a quien tiene un rubro de servicio que por sí solo no pide la zona (p. ej. Productos locales con
   Actividades) se le pregunta en Ubicación «¿También trabajás fuera de tu lugar?» (radio clsfue del formulario
