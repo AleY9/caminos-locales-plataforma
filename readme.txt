@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.5.0 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.5.1 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,12 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.5.1
+* Sesión recordada de 6 meses para emprendedores (includes/sesion-larga.php, filtro auth_cookie_expiration):
+  con «Recordarme» en /acceso/ y al crear la cuenta con una invitación. Antes, 14 días: los emprendedores que entran
+  cada tanto no podían volver a entrar (caso Fernando, 01/12). Administradores y demás perfiles, sin cambios.
+  Se corta al cerrar sesión o al cambiar la contraseña.
+
 1.5.0
 * «Ver cómo queda»: la tarjeta de muestra es igual a la tarjeta real del listado (lección del 01/12: Aurora esperaba
   ver la breve descripción y la tarjeta real mostraba el comienzo de la descripción).
