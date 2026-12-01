@@ -138,7 +138,8 @@ function cl_ficha_minima_chequeo( $id ) {
 	);
 	if ( ! function_exists( 'cl_es_servicio' ) || ! cl_es_servicio( $id ) ) {
 		$req[] = array( 'Foto principal', (bool) get_post_thumbnail_id( $id ), 'fotos', 'una foto principal' );
-		$req[] = array( 'Breve descripción (una línea)', '' !== trim( (string) get_post_meta( $id, 'breve_descripcion', true ) ), 'presentacion', 'una breve descripción' );
+		// 1.5.0: alcanza con la breve o con la descripción (la tarjeta usa su primera oración).
+		$req[] = array( 'Breve descripción o descripción', '' !== ( function_exists( 'cl_breve' ) ? cl_breve( $id ) : trim( (string) get_post_meta( $id, 'breve_descripcion', true ) ) ), 'presentacion', 'una breve descripción o la descripción' );
 	}
 	return $req;
 }

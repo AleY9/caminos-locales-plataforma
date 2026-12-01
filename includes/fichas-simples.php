@@ -87,6 +87,23 @@ function cl_panel_breve_de( $texto ) {
 	return rtrim( $corte, ' ,;:.' ) . '…';
 }
 
+// 1.5.0: la breve descripción es opcional. {echo:cl_breve} da la breve que escribió el emprendedor o, si está vacía,
+// la primera oración de la descripción (hasta 180 caracteres). La usan las tarjetas (Inicio, Emprendimientos,
+// Experiencias, Servicios locales) y «Ver cómo queda». El hero de la ficha muestra solo la breve propia
+// ({acf_breve_descripcion}), para no repetir la frase con la que empieza la descripción, justo debajo.
+function cl_breve( $post_id = 0 ) {
+	$id = absint( $post_id ) ? absint( $post_id ) : get_the_ID();
+	if ( ! $id ) {
+		return '';
+	}
+	$b = trim( (string) get_post_meta( $id, 'breve_descripcion', true ) );
+	return '' !== $b ? $b : cl_panel_breve_de( get_post_field( 'post_content', $id ) );
+}
+
+add_filter( 'bricks/code/echo_function_names', function ( $names ) {
+	return array_merge( (array) $names, array( 'cl_breve' ) );
+} );
+
 add_action( 'bricks/form/custom_action', function ( $form ) {
 	$f = $form->get_fields();
 	if ( 'presentacion' !== ( isset( $f['form-field-clpaso'] ) ? sanitize_key( $f['form-field-clpaso'] ) : '' ) ) {
@@ -169,8 +186,7 @@ add_action( 'wp_footer', function () {
 	if (paso === 'presentacion') {
 		if (T === 'completa') {
 			ocultar('clidio'); ocultar('clidot');
-			var br = form.querySelector('[name="form-field-clbrev"]');
-			if (br) { br.required = true; } // en Bricks ya no es obligatorio: lo exige el código solo acá
+			// 1.5.0: la breve es opcional (si queda vacía, la tarjeta usa la primera oración de la descripción).
 		} else {
 			ocultar('clbrev');
 		}

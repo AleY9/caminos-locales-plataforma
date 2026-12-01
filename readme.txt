@@ -50,6 +50,10 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Alojamiento: título, emprendimiento · localidad y el comienzo de la descripción; sin precio.
   Experiencia: cuándo, título, quién y dónde, y la breve (o el comienzo de la descripción); sin precio.
   cl_tarjeta_extracto(): 30 palabras, como el «Extracto» de Bricks.
+* Breve descripción opcional (antes, obligatoria en la ficha completa): {echo:cl_breve} da la breve propia o, si
+  está vacía, la primera oración de la descripción (cl_panel_breve_de, hasta 180 caracteres). La usan las tarjetas y
+  «Ver cómo queda». El hero de la ficha muestra solo la breve propia. «Antes de publicar»: la breve pasa a opcional;
+  el «Perfil en construcción» pide la breve o la descripción.
 * Panel: aviso si la descripción empieza con la misma frase que la breve descripción (emprendimiento y experiencia).
 * Después de publicar (mensaje en pantalla y correo): «¿Algo no salió como esperabas? Contanos en el Buzón de
   sugerencias» (cl_buzon_invitacion).

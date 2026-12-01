@@ -37,7 +37,7 @@ add_action( 'wp_footer', function () {
 		var av = document.createElement('p');
 		av.className = 'clp-dup'; av.setAttribute('role', 'status');
 		av.style.cssText = 'display:none;background:#fdf0d5;color:#5c3a00;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4;margin:8px 0 0';
-		av.textContent = 'Tu descripción empieza con la misma frase que la breve descripción. No hace falta repetirla: la breve ya se ve arriba en tu ficha y en tu tarjeta.';
+		av.textContent = 'Tu descripción empieza con la misma frase que la breve descripción. Podés dejar la breve vacía: en tu tarjeta usamos la primera oración de tu descripción.';
 		d.insertAdjacentElement('afterend', av);
 		function ver(){
 			var bb = norm(b.value), dd = norm(d.value).slice(0, bb.length + 2);

@@ -1444,7 +1444,7 @@ add_shortcode( 'cl_panel_ev_vista', function () {
 				<h2 class="clv-tit"><?php echo esc_html( get_the_title( $id ) ); ?></h2>
 				<?php $tdon = cl_ev_donde( $id ); ?>
 				<?php if ( $tdon ) : ?><div style="font-size:15px;color:#3d4b49"><?php echo esc_html( $tdon ); ?></div><?php endif; ?>
-				<?php $text = '' !== $breve ? $breve : ( function_exists( 'cl_tarjeta_extracto' ) ? cl_tarjeta_extracto( $id ) : '' ); ?>
+				<?php $text = function_exists( 'cl_breve' ) ? cl_breve( $id ) : $breve; ?>
 				<?php if ( $text ) : ?><p style="font-size:15px;line-height:1.45;color:#3d4b49;margin:0"><?php echo esc_html( $text ); ?></p><?php endif; ?>
 			</div>
 		</div>
