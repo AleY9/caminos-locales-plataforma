@@ -400,6 +400,9 @@ function cl_panel_valor( $campo ) {
 			if ( 'ficha_completa' === $campo && '' === $v ) {
 				return 'No';
 			}
+			if ( 'servicio_fuera' === $campo && '' === $v ) {
+				return 'No'; // 1.4.7: «¿También trabajás fuera de tu lugar?» arranca en No.
+			}
 			if ( 'servicio_publico' === $campo && '' === $v ) {
 				return 'Sí'; // Servicios: arrancan visibles al público.
 			}
@@ -562,6 +565,7 @@ function cl_panel_campos_permitidos() {
 		'ubicacion'                     => array( 'tipo' => 'mapa', 'max' => 3000 ),
 		'direccion_o_punto_de_encuentro' => array( 'tipo' => 'textarea', 'max' => 300 ),
 		// Paso Ubicación, solo servicios (1.1.0)
+		'servicio_fuera'                => array( 'tipo' => 'opcion', 'opciones' => array( 'Sí', 'No' ) ), // 1.4.7
 		'servicio_alcance'              => array( 'tipo' => 'opcion', 'opciones' => array( 'Solo en mi localidad', 'Hasta cierta distancia', 'En mi región', 'En todo el país' ) ),
 		'servicio_km'                   => array( 'tipo' => 'numero', 'min' => 1, 'max' => 500 ),
 		'servicio_zona_nota'            => array( 'tipo' => 'texto', 'max' => 150 ),
@@ -626,6 +630,7 @@ function cl_panel_pasos() {
 			'clloca' => 'localidad',
 			'clmapa' => 'ubicacion',
 			'cldire' => 'direccion_o_punto_de_encuentro',
+			'clsfue' => 'servicio_fuera', // 1.4.7
 			'clsalc' => 'servicio_alcance',
 			'clskm'  => 'servicio_km',
 			'clsnot' => 'servicio_zona_nota',
