@@ -70,6 +70,7 @@ function clp_aviso_campo( $c ) {
 		'region'                                  => 'región',
 		'ubicacion'                               => 'mapa',
 		'direccion_o_punto_de_encuentro'          => 'dirección',
+		'servicio_fuera'                          => 'trabaja fuera de su lugar',
 		'servicio_alcance'                        => 'hasta dónde llega',
 		'servicio_km'                             => 'distancia',
 		'servicio_zona_nota'                      => 'aclaración de zona',

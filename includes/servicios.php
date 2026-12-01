@@ -82,12 +82,51 @@ function cl_srv_rubros_moviles() {
 	return array( 'transporte-local', 'guia', 'servicios-para-alojamientos', 'construccion-y-oficios' );
 }
 
-function cl_srv_pide_zona( $id ) {
+// Por el rubro: ficha de servicio o un servicio que se traslada. Sin preguntar nada.
+function cl_srv_pide_zona_por_rubro( $id ) {
 	if ( ! cl_srv_tiene_rubro_servicio( $id ) ) {
 		return false;
 	}
 	return cl_es_servicio( $id ) || (bool) array_intersect( cl_srv_rubros( $id ), cl_srv_rubros_moviles() );
 }
+
+// 1.4.7: ¿se le hace la pregunta «¿También trabajás fuera de tu lugar?»? A quien tiene un rubro de servicio pero,
+// por el rubro, no se le pide la zona (p. ej. Productos locales con Actividades: recorridos, talleres o
+// asesoramiento en otros predios).
+function cl_srv_pregunta_fuera( $id ) {
+	return cl_srv_tiene_rubro_servicio( $id ) && ! cl_srv_pide_zona_por_rubro( $id );
+}
+
+function cl_srv_trabaja_fuera( $id ) {
+	return 'Sí' === get_post_meta( $id, 'servicio_fuera', true );
+}
+
+// Se pide (y se muestra) la zona de trabajo: por el rubro o porque contestó que también trabaja fuera de su lugar.
+function cl_srv_pide_zona( $id ) {
+	return cl_srv_pide_zona_por_rubro( $id ) || ( cl_srv_pregunta_fuera( $id ) && cl_srv_trabaja_fuera( $id ) );
+}
+
+// 1.4.7: las fichas a las que la 1.4.3 les sacó la zona pero que tienen guardado un alcance más allá de su localidad
+// o una aclaración quedan con «Sí, también voy a otros lugares». Así no pierden lo que escribieron y lo pueden editar.
+// Una vez. «Solo en mi localidad» sin aclaración no cuenta (la zona es su localidad: el caso de la 1.4.3).
+add_action( 'init', function () {
+	if ( get_option( 'clp_fuera_147' ) ) {
+		return;
+	}
+	$ids = get_posts( array( 'post_type' => 'emprendimientos', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) );
+	foreach ( $ids as $id ) {
+		if ( '' !== (string) get_post_meta( $id, 'servicio_fuera', true ) || ! cl_srv_pregunta_fuera( $id ) ) {
+			continue;
+		}
+		$alc  = (string) get_post_meta( $id, 'servicio_alcance', true );
+		$nota = trim( (string) get_post_meta( $id, 'servicio_zona_nota', true ) );
+		if ( '' !== $nota || in_array( $alc, array( 'Hasta cierta distancia', 'En mi región', 'En toda la región', 'En todo el país' ), true ) ) {
+			update_post_meta( $id, 'servicio_fuera', 'Sí' );
+			update_post_meta( $id, '_servicio_fuera', 'field_cl_srv_fuera' );
+		}
+	}
+	update_option( 'clp_fuera_147', 1, false );
+}, 31 );
 
 function cl_srv_es_comida( $id ) {
 	return has_term( 'comida', 'rubro', $id );
@@ -172,6 +211,7 @@ add_action( 'acf/include_fields', function () {
 		'title'    => 'Servicio: ficha, zona y visibilidad',
 		'fields'   => array(
 			array( 'key' => 'field_cl_srv_ficha', 'name' => 'ficha_completa', 'label' => 'Ficha completa', 'type' => 'radio', 'choices' => array( 'No' => 'No, ficha compacta', 'Sí' => 'Sí, ficha completa' ), 'default_value' => 'No', 'instructions' => 'Solo cuenta si no tiene Alojamiento ni Actividades (esos siempre tienen ficha completa).' ),
+			array( 'key' => 'field_cl_srv_fuera', 'name' => 'servicio_fuera', 'label' => 'También trabaja fuera de su lugar', 'type' => 'radio', 'choices' => array( 'No' => 'No, solo en su lugar', 'Sí' => 'Sí, también va a otros lugares' ), 'allow_null' => 1, 'instructions' => 'Solo cuenta si el rubro no pide la zona (1.4.7). Con Sí se ven la zona y la aclaración.' ),
 			array( 'key' => 'field_cl_srv_alcance', 'name' => 'servicio_alcance', 'label' => 'Hasta dónde llega', 'type' => 'select', 'choices' => array_combine( $alc, $alc ), 'allow_null' => 1 ),
 			array( 'key' => 'field_cl_srv_km', 'name' => 'servicio_km', 'label' => 'Kilómetros', 'type' => 'number', 'min' => 1, 'max' => 500,
 				'conditional_logic' => array( array( array( 'field' => 'field_cl_srv_alcance', 'operator' => '==', 'value' => 'Hasta cierta distancia' ) ) ) ),
@@ -192,12 +232,13 @@ add_filter( 'bricks/code/echo_function_names', function ( $names ) {
 } );
 
 // «Aiguá y hasta 30 km» · «Aiguá · región Este» · «Aiguá · todo el país». Sin «toda la» para las regiones (Ale, 05/11).
+// 1.4.7: si no se le pide la zona, solo la localidad (lo que se ve tiene que poder editarse en el panel).
 function cl_srv_zona( $id = 0 ) {
 	$id   = $id ? (int) $id : get_the_ID();
 	$loc  = trim( (string) get_post_meta( $id, 'localidad', true ) );
 	$reg  = wp_get_object_terms( $id, 'region', array( 'fields' => 'names' ) );
 	$reg  = is_wp_error( $reg ) || ! $reg ? '' : $reg[0];
-	$alc  = get_post_meta( $id, 'servicio_alcance', true );
+	$alc  = cl_srv_pide_zona( $id ) ? get_post_meta( $id, 'servicio_alcance', true ) : '';
 	$km   = (int) get_post_meta( $id, 'servicio_km', true );
 	$base = '' !== $loc ? $loc : $reg;
 	switch ( $alc ) {
@@ -215,7 +256,7 @@ function cl_srv_zona( $id = 0 ) {
 
 function cl_srv_zona_nota( $id = 0 ) {
 	$id = $id ? (int) $id : get_the_ID();
-	return (string) get_post_meta( $id, 'servicio_zona_nota', true );
+	return cl_srv_pide_zona( $id ) ? (string) get_post_meta( $id, 'servicio_zona_nota', true ) : '';
 }
 
 // Rubros de servicio: «Comida · Guía local».
@@ -361,6 +402,7 @@ add_filter( 'bricks/posts/query_vars', function ( $qv, $settings, $element_id ) 
 		$base      = array( 'post_type' => 'emprendimientos', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_query' => $qv['meta_query'] );
 		$en_region = get_posts( $base + array( 'tax_query' => array( array( 'taxonomy' => 'region', 'field' => 'slug', 'terms' => array_unique( array( $zona, 'nacional' ) ) ) ) ) );
 		$pais      = get_posts( array_merge( $base, array( 'meta_query' => array( 'relation' => 'AND', $qv['meta_query'][0], array( 'key' => 'servicio_alcance', 'value' => 'En todo el país' ) ) ) ) );
+		$pais           = array_filter( $pais, 'cl_srv_pide_zona' ); // 1.4.7: el alcance solo cuenta si se le pide la zona
 		$ids            = array_values( array_unique( array_merge( $en_region, $pais ) ) );
 		$qv['post__in'] = $ids ? $ids : array( 0 );
 	}
@@ -557,7 +599,8 @@ add_action( 'wp_footer', function () {
 	}
 	$rev     = ( ! function_exists( 'cl_sin_revision' ) || ! cl_sin_revision() ) && 'publish' === get_post_status( $id ) ? 1 : 0;
 	$en_srv  = cl_srv_tiene_rubro_servicio( $id ) ? 1 : 0;
-	$zona    = cl_srv_pide_zona( $id ) ? 1 : 0; // 1.4.3
+	$zona    = cl_srv_pide_zona_por_rubro( $id ) ? 1 : 0; // 1.4.3
+	$fuera   = cl_srv_pregunta_fuera( $id ) ? 1 : 0; // 1.4.7
 	$compact = cl_es_servicio( $id ) ? 1 : 0;
 	$comida  = cl_srv_es_comida( $id ) ? 1 : 0;
 	// 1.1.4: el admin ve los rubros curados en «¿Qué ofrecés?».
@@ -573,16 +616,26 @@ add_action( 'wp_footer', function () {
 	?>
 <script>
 (function(){
-	var EN = <?php echo (int) $en_srv; ?>, ZO = <?php echo (int) $zona; ?>, CO = <?php echo (int) $compact; ?>, C = <?php echo (int) $comida; ?>;
+	var EN = <?php echo (int) $en_srv; ?>, ZR = <?php echo (int) $zona; ?>, FU = <?php echo (int) $fuera; ?>, ZO = ZR, CO = <?php echo (int) $compact; ?>, C = <?php echo (int) $comida; ?>;
 	var TUR = <?php echo wp_json_encode( $ids_turismo ); ?>, REV = <?php echo (int) $rev; ?>;
 	function g(id){ var el = document.querySelector('form.brxe-form [name="form-field-' + id + '"], form.brxe-form [name="form-field-' + id + '[]"], form.brxe-form [data-cl="' + id + '"]'); return el && el.closest('.form-group'); }
 	function ver(id, on){ var x = g(id); if (x) { x.style.display = on ? '' : 'none'; } }
 	// Ubicación: zona para quien da un servicio fuera de su lugar (1.4.3: no para Comida junto a un alojamiento).
-	['clhsrv','clsalc','clsnot'].forEach(function(id){ ver(id, ZO); });
+	// 1.4.7: a quien no se la pide el rubro, se le pregunta «¿También trabajás fuera de tu lugar?» (clsfue);
+	// con «Sí» aparece la zona.
+	var fue = document.querySelectorAll('form.brxe-form [name^="form-field-clsfue"]');
 	var alc = document.querySelectorAll('form.brxe-form [name^="form-field-clsalc"]');
 	function km(){ var v = ''; [].forEach.call(alc, function(r){ if (r.checked) { v = r.value; } }); ver('clskm', ZO && v === 'Hasta cierta distancia'); }
+	function zona(){
+		var si = false; [].forEach.call(fue, function(r){ if (r.checked && r.value === 'Sí') { si = true; } });
+		ZO = ZR || (FU && si);
+		ver('clsfue', FU);
+		['clhsrv','clsalc','clsnot'].forEach(function(id){ ver(id, ZO); });
+		km();
+	}
 	[].forEach.call(alc, function(r){ r.addEventListener('change', km); });
-	km();
+	[].forEach.call(fue, function(r){ r.addEventListener('change', zona); });
+	zona();
 	// Aviso de cambio de nombre: solo si hay revisión y la ficha está publicada.
 	ver('clavis', REV);
 	// Ficha compacta: sin «Quiénes somos», video ni los datos de visita; descripción corta.

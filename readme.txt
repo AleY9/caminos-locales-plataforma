@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.4.6 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.4.7 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,17 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.4.7
+* Zona de trabajo: a quien tiene un rubro de servicio que por sí solo no pide la zona (p. ej. Productos locales con
+  Actividades) se le pregunta en Ubicación «¿También trabajás fuera de tu lugar?» (radio clsfue del formulario
+  pqgjw0 → servicio_fuera: Sí / No, por defecto No). Con Sí aparecen «Tu zona de trabajo», el alcance y la
+  aclaración. Para recorridos, talleres o asesoramiento en otros predios sin forzar otro rubro.
+* La tarjeta y la ventana de Servicios locales muestran el alcance y la aclaración solo si al emprendimiento se le
+  pide la zona (cl_srv_zona, cl_srv_zona_nota); si no, solo la localidad. Lo que se ve se puede editar en el panel.
+  El filtro por zona tampoco cuenta «En todo el país» si no se le pide la zona.
+* Una vez (opción clp_fuera_147): las fichas sin zona por el rubro que tenían guardado un alcance más allá de su
+  localidad o una aclaración quedan con Sí.
+
 1.4.6
 * Ubicación privada: la vista del mapa del panel ([cl_panel_mapa]) muestra «Elegiste no mostrar la ubicación
   exacta…» al elegir No (sin guardar; CSS en includes/ubicacion-privada.php), en lugar de «Todavía no hay mapa…» o
