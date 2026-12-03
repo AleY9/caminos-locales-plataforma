@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.5.1 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.5.2 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,14 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.5.2
+* Ventana «Cómo visitar el campo» en las fichas de emprendimientos y experiencias (includes/ventana-visitar.php),
+  con el mismo modelo que la ventana de servicio: el enlace <a data-cl-ventana="visitar"> (componente «Cómo es llegar
+  y estar», `cvlink`) sigue llevando a /como-visitar-el-campo/ y el JavaScript abre en su lugar el popup de Bricks
+  «Cómo visitar el campo (ventana)». Así no se sale de la ficha. Sin JavaScript o con Ctrl/Cmd + clic, va a la página.
+  Con la ventana abierta, el botón «atrás» del celular cierra la ventana en vez de salir de la ficha.
+  Diseño y texto en Bricks (plantillas «… (ventana)» y «… (contenido)»).
+
 1.5.1
 * Sesión recordada de 6 meses para emprendedores (includes/sesion-larga.php, filtro auth_cookie_expiration):
   con «Recordarme» en /acceso/ y al crear la cuenta con una invitación. Antes, 14 días: los emprendedores que entran
