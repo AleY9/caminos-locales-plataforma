@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.5.3 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.5.4 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,10 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.5.4
+* Redirección 301 de /propuesta/ a Quiénes somos (29158), en modulos/redirecciones-sumate.php
+  (la página Propuesta, 2056, quedó en borrador). Faltó en la 1.5.3.
+
 1.5.3
 * Ubicación: tercera opción «Solo la zona» en el paso Ubicación del panel (radio clubpu, valor «Zona»; idea de
   Ana Laura, Aurora de las Sierras). El emprendedor pega igual su mapa exacto. En la ficha (emprendimiento,
