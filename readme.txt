@@ -43,6 +43,11 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.5.5
+* Direcciones sin signos raros: al guardar, los signos que no son ASCII del título («·», «–», «•», «|»…) no
+  pasan a la dirección (antes quedaba …airbnb-%c2%b7-ana-perez/). Para el formato «Servicio · Nombre» que sugiere
+  la ayuda del nombre en el panel. Solo afecta direcciones nuevas o al volver a armarlas (includes/titulos.php).
+
 1.5.4
 * Redirección 301 de /propuesta/ a Quiénes somos (29158), en modulos/redirecciones-sumate.php
   (la página Propuesta, 2056, quedó en borrador). Faltó en la 1.5.3.
