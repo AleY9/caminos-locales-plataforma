@@ -51,6 +51,7 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   «Cómo llegar» y sin botón de ruta; el aviso {echo:cl_ubicacion_aviso} dice que el mapa muestra la zona aproximada.
   En el panel, la vista del mapa explica la opción y muestra cómo queda la zona. Si el mapa guardado no tiene
   coordenadas, pide pegar el enlace de Compartir. Meta _cl_ubicacion_zona (includes/ubicacion-privada.php).
+* Redirección 301 de /propuesta/ a Quiénes somos (29158), en modulos/redirecciones-sumate.php.
 
 1.5.2
 * Ventana «Cómo visitar el campo» en las fichas de emprendimientos y experiencias (includes/ventana-visitar.php),
