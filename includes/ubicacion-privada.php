@@ -209,6 +209,7 @@ add_action( 'wp_footer', function () {
 	$css .= '.cl-mapa-priv{display:none}body:has([name^="form-field-clubpu"][value="No"]:checked) .cl-mapa-pub{display:none}body:has([name^="form-field-clubpu"][value="No"]:checked) .cl-mapa-priv{display:block}';
 	// 1.5.3: con «Zona» se pide el mapa (para calcular la zona) pero no la dirección; la vista muestra la zona.
 	$css .= '.brxe-form:has([name^="form-field-clubpu"][value="Zona"]:checked) .form-group:has([name="form-field-cldire"]){display:none!important}';
+	$css .= '.brxe-form .form-group:has([name^="form-field-clubpu"]) .options-wrapper{flex-direction:column;gap:4px}'; // tres opciones largas, una abajo de otra
 	$css .= '.cl-mapa-zona{display:none}body:has([name^="form-field-clubpu"][value="Zona"]:checked) .cl-mapa-pub{display:none}body:has([name^="form-field-clubpu"][value="Zona"]:checked) .cl-mapa-zona{display:block}';
 	if ( $emp && function_exists( 'cl_es_servicio' ) && cl_es_servicio( $emp ) ) {
 		$css .= '.brxe-form .form-group:has([name^="form-field-clubpu"]){display:none!important}';
