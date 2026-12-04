@@ -404,7 +404,8 @@ function cl_panel_valor( $campo ) {
 			return function_exists( 'cl_contacto_ocultos' ) ? implode( ',', array_diff( array_keys( cl_contacto_campos() ), cl_contacto_ocultos( $id ) ) ) : '';
 		case 'ubicacion_publica':
 			// 1.4.2: «¿Mostrás la ubicación exacta en la web?» (radio clubpu). Por defecto, Sí.
-			return function_exists( 'cl_ubicacion_es_privada' ) && cl_ubicacion_es_privada( $id ) ? 'No' : 'Sí';
+			// 1.5.3: tercera opción «Zona».
+			return function_exists( 'cl_ubicacion_modo' ) ? cl_ubicacion_modo( $id ) : 'Sí';
 		case 'red_visible':
 			// 1.3.1: casillas «¿Qué se muestra en el directorio de la red?». Por defecto, solo el teléfono.
 			return function_exists( 'cl_red_visibles' ) ? implode( ',', cl_red_visibles( $id ) ) : 'telefono';
@@ -1123,7 +1124,18 @@ add_shortcode( 'cl_panel_mapa', function () {
 	// 1.4.6: con «No» en «¿Mostrás la ubicación exacta en la web?» se ve otro mensaje (lo cambia el CSS de
 	// includes/ubicacion-privada.php al momento de elegir, sin guardar).
 	$priv = '<div class="cl-mapa-priv" style="' . $caja . '">Elegiste no mostrar la ubicación exacta. En tu ficha se ven la localidad y el aviso de que la pasás por WhatsApp al confirmar la reserva.</div>';
-	return '<div class="cl-mapa-vista"><div class="cl-mapa-pub">' . $pub . '</div>' . $priv . '</div>';
+	// 1.5.3: «Solo la zona»: instrucciones y cómo se ve la zona con el mapa guardado.
+	$zona_txt = '<p style="margin:0 0 10px;font-size:15px;line-height:1.5">Pegá igual el mapa con tu lugar exacto (en Google Maps: Compartir → Copiar enlace). En tu ficha se ve un círculo de unos 4 km que incluye tu lugar, con el centro corrido para que no se pueda llegar a la puerta. No se muestran la dirección ni el botón «Cómo llegar»: los pasás por WhatsApp al confirmar la reserva.</p>';
+	$zona_url = ( $url && function_exists( 'cl_ubicacion_zona_url' ) ) ? cl_ubicacion_zona_url( $id, $url ) : '';
+	if ( $zona_url ) {
+		$zona_ver = '<div style="font-weight:700;margin:0 0 8px">Así se ve la zona en tu ficha</div><div style="position:relative;height:260px;border-radius:12px;overflow:hidden">' . cl_ubicacion_zona_html( $zona_url ) . '</div><p style="margin:8px 0 0;font-size:14px;color:#5b6765">Si cambiás el mapa, guardá para ver la zona nueva.</p>';
+	} elseif ( $url ) {
+		$zona_ver = '<div style="' . $caja . '">Para mostrar la zona, el mapa tiene que tener tu lugar marcado. Buscá tu lugar en Google Maps, tocá Compartir → Copiar enlace y pegalo acá.</div>';
+	} else {
+		$zona_ver = '<div style="' . $caja . '">Cuando pegues el mapa y guardes, vas a ver acá la zona que se muestra en tu ficha.</div>';
+	}
+	$zona = '<div class="cl-mapa-zona">' . $zona_txt . $zona_ver . '</div>';
+	return '<div class="cl-mapa-vista"><div class="cl-mapa-pub">' . $pub . '</div>' . $priv . $zona . '</div>';
 } );
 
 // ---------- Mi panel: [cl_panel_inicio] ----------
@@ -1156,6 +1168,10 @@ function cl_panel_progreso( $id ) {
 	// 1.4.2: ubicación privada: el mapa y «Cómo llegar» no se piden.
 	if ( function_exists( 'cl_ubicacion_es_privada' ) && cl_ubicacion_es_privada( $id ) ) {
 		unset( $chk['mapa'], $chk['cómo llegar'] );
+	}
+	// 1.5.3: «Solo la zona»: el mapa se pide (para calcular la zona), «Cómo llegar» no.
+	if ( function_exists( 'cl_ubicacion_es_zona' ) && cl_ubicacion_es_zona( $id ) ) {
+		unset( $chk['cómo llegar'] );
 	}
 	// Ficha compacta (1.1.0): sin «Quiénes somos»; la foto puede ser el logo.
 	// 1.4.0: sin la breve (se arma sola) ni el mapa (quien trabaja a domicilio no tiene).
@@ -1319,6 +1335,11 @@ function cl_panel_revision_chequeo( $id ) {
 	if ( function_exists( 'cl_ubicacion_es_privada' ) && cl_ubicacion_es_privada( $id ) ) {
 		$suger = array_values( array_filter( $suger, function ( $s ) {
 			return ! in_array( $s[0], array( 'Mapa', 'Dirección', 'Cómo llegar' ), true );
+		} ) );
+	}
+	if ( function_exists( 'cl_ubicacion_es_zona' ) && cl_ubicacion_es_zona( $id ) ) { // 1.5.3
+		$suger = array_values( array_filter( $suger, function ( $s ) {
+			return ! in_array( $s[0], array( 'Dirección', 'Cómo llegar' ), true );
 		} ) );
 	}
 	return array( $oblig, $suger );
@@ -1665,6 +1686,8 @@ add_shortcode( 'cl_panel_vista', function () {
 		<?php endforeach; ?>
 		<?php if ( 'servicio' !== $tipo && function_exists( 'cl_ubicacion_es_privada' ) && cl_ubicacion_es_privada( $id ) ) : ?>
 			<div class="clv-row"><span class="clv-i clv-ok">✓</span>Ubicación exacta: la pasás por WhatsApp<a href="<?php echo esc_url( $paso_url( 'ubicacion' ) ); ?>">Cambiar</a></div>
+		<?php elseif ( 'servicio' !== $tipo && function_exists( 'cl_ubicacion_es_zona' ) && cl_ubicacion_es_zona( $id ) ) : ?>
+			<div class="clv-row"><span class="clv-i clv-ok">✓</span>Ubicación: se muestra solo la zona<a href="<?php echo esc_url( $paso_url( 'ubicacion' ) ); ?>">Cambiar</a></div>
 		<?php endif; ?>
 		<?php foreach ( $pend as $campo => $p ) : ?>
 			<?php if ( isset( $nombres[ $campo ] ) ) : ?>

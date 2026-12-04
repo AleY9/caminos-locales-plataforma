@@ -160,8 +160,8 @@ function cl_mapa_titulo( $post_id = 0 ) {
 // {echo:cl_como_llegar_url} → enlace de Google Maps con la ruta hasta el lugar del mapa, o ''.
 function cl_como_llegar_url( $post_id = 0 ) {
 	$url = cl_mapa_url( $post_id );
-	if ( ! $url ) {
-		return '';
+	if ( ! $url || ( function_exists( 'cl_ubicacion_url_es_zona' ) && cl_ubicacion_url_es_zona( $url ) ) ) {
+		return ''; // 1.5.3: con «Solo la zona» no hay ruta hasta el lugar.
 	}
 	$destino = '';
 	if ( preg_match( '/!2d(-?[0-9.]+)!3d(-?[0-9.]+)/', $url, $m ) ) {        // formato embed?pb=
@@ -180,6 +180,9 @@ function cl_mapa_embed( $post_id = 0 ) {
 	$url = cl_mapa_url( $post_id );
 	if ( ! $url ) {
 		return '';
+	}
+	if ( function_exists( 'cl_ubicacion_url_es_zona' ) && cl_ubicacion_url_es_zona( $url ) ) {
+		return cl_ubicacion_zona_html( $url, 'Zona aproximada de ' . get_the_title( $post_id ) ); // 1.5.3
 	}
 	return sprintf(
 		'<iframe src="%s" title="%s" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="border:0;width:100%%;height:100%%"></iframe>',

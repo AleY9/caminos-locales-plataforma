@@ -375,6 +375,9 @@ function cl_ev_dato( $clave, $post_id = 0 ) {
 
 add_shortcode( 'cl_ev_mapa', function () {
 	$url = cl_ev_dato( 'mapa' );
+	if ( $url && function_exists( 'cl_ubicacion_url_es_zona' ) && cl_ubicacion_url_es_zona( html_entity_decode( $url ) ) ) {
+		return cl_ubicacion_zona_html( html_entity_decode( $url ) ); // 1.5.3: «Solo la zona» del emprendimiento.
+	}
 	return $url ? '<iframe src="' . $url . '" title="Mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="border:0;width:100%;height:100%"></iframe>' : '';
 } );
 
