@@ -16,6 +16,7 @@ add_action( 'template_redirect', function () {
 		'planes'                     => 28429, // Sumate
 		'registro'                   => 28427, // Pedí sumarte
 		'propuesta'                  => 29158, // 1.5.4: Propuesta (2056, en borrador) → Quiénes somos
+		'experiencias'               => 10272, // 1.5.7: /experiencias/ → listado de Experiencias (/agenda/), hasta el cambio de direcciones
 	);
 	$ruta = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH ), '/' );
 	if ( ! isset( $destinos[ $ruta ] ) ) {
