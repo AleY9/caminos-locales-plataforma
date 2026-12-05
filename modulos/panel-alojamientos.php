@@ -1404,7 +1404,7 @@ add_shortcode( 'cl_panel_aloj_fotos', function () {
 		<li>Fotos propias o con permiso de quien las sacó.</li>
 	</ul></div></details>
 	<div class="clf-sec">
-		<?php echo $tarjeta( 'principal', 'Foto principal', 'La portada del alojamiento y de su tarjeta. La que mejor lo muestre, horizontal (con el celular acostado).', true ); // phpcs:ignore ?>
+		<?php echo $tarjeta( 'principal', 'Foto principal', 'La portada del alojamiento y de su tarjeta. Sacala con el celular acostado (horizontal), con luz de día. Que se vea el lugar entero y un poco de lo que lo rodea. No dejes lo importante pegado a los bordes: en el celular la foto se recorta un poco.', true ); // phpcs:ignore ?>
 	</div>
 	<div class="clf-sec">
 		<h2 class="clf-h">Más fotos</h2>

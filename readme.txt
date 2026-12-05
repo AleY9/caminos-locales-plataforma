@@ -43,6 +43,11 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.5.6
+* Ayuda de la foto principal (emprendimiento, alojamiento y experiencia): cómo sacarla (celular acostado, luz de
+  día, el lugar entero con su entorno, lo importante lejos de los bordes porque en el celular se recorta).
+  Va con el ajuste del hero de fotos verticales del 05/12 (CSS general de Bricks).
+
 1.5.5
 * Direcciones sin signos raros: al guardar, los signos que no son ASCII del título («·», «–», «•», «|»…) no
   pasan a la dirección (antes quedaba …airbnb-%c2%b7-ana-perez/). Para el formato «Servicio · Nombre» que sugiere
