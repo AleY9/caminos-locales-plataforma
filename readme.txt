@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.5.4 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.5.7 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,11 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.5.7
+* Redirección 301 de /experiencias/ al listado de Experiencias (10272, /agenda/), en
+  modulos/redirecciones-sumate.php. Antes WordPress adivinaba /panel/experiencias/ y mandaba al acceso del panel.
+  Es provisoria: cuando el listado pase a /experiencias/ (cambio de direcciones), hay que sacar esta línea.
+
 1.5.6
 * Ayuda de la foto principal (emprendimiento, alojamiento y experiencia): cómo sacarla (celular acostado, luz de
   día, el lugar entero con su entorno, lo importante lejos de los bordes porque en el celular se recorta).
