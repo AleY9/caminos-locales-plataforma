@@ -13,8 +13,10 @@
  *        experiencia, paso «Datos» (clevma, clevmn, clevan; modulos/panel-eventos.php).
  * Ficha (Bricks): [cl_mascotas] y, para la condición del bloque, {echo:cl_mascotas_hay}.
  * Hero (1.6.0): {echo:cl_mascotas_corto} → «Acepta mascotas» / «Mascotas a consultar» (con «No», vacío: no va arriba).
- * Filtro: las fichas con «Sí» llevan el término «Con mascotas» (slug mascotas) de la taxonomía «Especial para»,
+ * Filtro: las fichas con «Sí» llevan el término «Mascotas» (slug mascotas) de la taxonomía «Especial para»,
  * así aparece como opción en el filtro de Bricks. Lo pone y lo saca el sistema (no se elige en el panel).
+ * Orden del filtro: meta de término cl_orden (familias 1, grupos 2, parejas 3, mascotas 9); en Bricks, el filtro
+ * ordena por «meta_value_num» con la clave cl_orden, así Mascotas queda última.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -124,7 +126,7 @@ function cl_mascotas_termino_id() {
 	}
 	$t = term_exists( 'mascotas', 'especial' );
 	if ( ! $t ) {
-		$t = wp_insert_term( 'Con mascotas', 'especial', array( 'slug' => 'mascotas' ) );
+		$t = wp_insert_term( 'Mascotas', 'especial', array( 'slug' => 'mascotas' ) );
 	}
 	return is_wp_error( $t ) || ! $t ? 0 : (int) $t['term_id'];
 }
@@ -168,13 +170,23 @@ add_action( 'set_object_terms', function ( $id, $terms, $tt_ids, $taxonomy ) {
 
 // Una vez por versión: todas las fichas.
 add_action( 'init', function () {
-	if ( get_option( 'cl_mascotas_sync' ) === CLP_VERSION || ! taxonomy_exists( 'especial' ) ) {
+	if ( get_option( 'cl_mascotas_sync' ) === CLP_VERSION . '.2' || ! taxonomy_exists( 'especial' ) ) {
 		return;
+	}
+	$term = cl_mascotas_termino_id();
+	if ( $term ) {
+		wp_update_term( $term, 'especial', array( 'name' => 'Mascotas' ) ); // antes «Con mascotas» (staging)
+	}
+	foreach ( array( 'familias' => 1, 'grupos' => 2, 'parejas' => 3, 'mascotas' => 9 ) as $slug => $orden ) {
+		$t = get_term_by( 'slug', $slug, 'especial' );
+		if ( $t ) {
+			update_term_meta( $t->term_id, 'cl_orden', $orden );
+		}
 	}
 	foreach ( get_posts( array( 'post_type' => array( 'alojamiento', 'evento' ), 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
 		cl_mascotas_sync( $id );
 	}
-	update_option( 'cl_mascotas_sync', CLP_VERSION, false );
+	update_option( 'cl_mascotas_sync', CLP_VERSION . '.2', false );
 }, 30 );
 
 // ---------- Ficha: [cl_mascotas] ----------

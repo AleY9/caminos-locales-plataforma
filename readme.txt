@@ -59,8 +59,10 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Sin marcar no se toca lo guardado. «Mascotas» como sugerencia opcional en «Ver cómo queda».
   Ficha: [cl_mascotas] (huella + frase + aclaración + animales) y {echo:cl_mascotas_hay} para la condición.
   Hero: {echo:cl_mascotas_corto} («Acepta mascotas» / «Mascotas a consultar»; con «No» no va arriba).
-  Filtro: con «Sí», la ficha lleva el término «Con mascotas» (slug mascotas) de «Especial para», que pone y saca
+  Filtro: con «Sí», la ficha lleva el término «Mascotas» (slug mascotas) de «Especial para», que pone y saca
   el sistema; así sale como opción en el filtro. No aparece en el panel ni en el texto «Especial para…».
+  Orden de las opciones: meta de término cl_orden (Familias, Grupos, Parejas, Mascotas); los filtros de Bricks
+  ordenan por meta_value_num con la clave cl_orden.
 
 1.5.7
 * Redirección 301 de /experiencias/ al listado de Experiencias (10272, /agenda/), en
