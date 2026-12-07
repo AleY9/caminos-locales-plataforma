@@ -1,6 +1,6 @@
 <?php
 /**
- * Novedades del panel (1.6.1).
+ * Novedades del panel (1.6.1; 1.6.2: chip lleno y recuadro verde en la pregunta).
  *
  * Marca con un chip «Nuevo» lo que se suma al panel, para que quien ya lo usaba lo note sin recibir emails.
  * - Se ve hasta que la persona hace clic en el elemento (queda guardado en su usuario: meta _cl_novedades_vistas),
@@ -26,6 +26,10 @@ function cl_novedades() {
 		'mascotas' => array(
 			'fecha'  => '2026-12-07',
 			'campos' => array( 'clmasc', 'clevma' ),
+		),
+		'ninos'    => array( // 1.6.2: «Niños y niñas» en «¿Para quién está pensada especialmente?» (experiencias)
+			'fecha'  => '2026-12-07',
+			'campos' => array( 'clevep' ),
 		),
 	);
 }
@@ -108,8 +112,9 @@ add_action( 'wp_footer', function () {
 	}
 	?>
 <style>
-.cl-nuevo{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#e3ece9;color:#1f4645;font-size:12px;font-weight:700;line-height:1.6;letter-spacing:.02em;vertical-align:middle;font-family:inherit}
-[data-novedad].cl-nov-on{box-shadow:0 0 0 2px #b9d3cb;border-radius:12px}
+.cl-nuevo{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:#1f4645;color:#fff;font-size:12px;font-weight:700;line-height:1.6;letter-spacing:.02em;vertical-align:middle;font-family:inherit}
+.form-group.cl-nov-on{background:#e6efe2;border-left:4px solid #6f9a5b;border-radius:0;padding:12px 14px}
+[data-novedad].cl-nov-on{box-shadow:0 0 0 2px #6f9a5b}
 </style>
 <script>
 (function(){
@@ -126,7 +131,7 @@ add_action( 'wp_footer', function () {
 		if (hechas[clave]) { return; }
 		hechas[clave] = true;
 		[].forEach.call(document.querySelectorAll('[data-novedad-chip="' + clave + '"]'), function(c){ c.remove(); });
-		[].forEach.call(document.querySelectorAll('[data-novedad="' + clave + '"]'), function(e){ e.classList.remove('cl-nov-on'); });
+		[].forEach.call(document.querySelectorAll('[data-novedad="' + clave + '"],[data-novedad-grupo="' + clave + '"]'), function(e){ e.classList.remove('cl-nov-on'); });
 		var fd = new FormData();
 		fd.append('action', 'cl_novedad_vista'); fd.append('nonce', nonce); fd.append('clave', clave);
 		try { navigator.sendBeacon ? navigator.sendBeacon(ajax, fd) : fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' }); } catch (e) {}
@@ -149,6 +154,7 @@ add_action( 'wp_footer', function () {
 			// Título de la pregunta: <label> en texto; <div class="label"> en opciones (no el <label> de cada opción).
 			var l = g.querySelector(':scope > .label, :scope > label');
 			if (l && !l.querySelector('[data-novedad-chip]')) { l.appendChild(chip(clave)); }
+			g.classList.add('cl-nov-on'); g.setAttribute('data-novedad-grupo', clave);
 			g.addEventListener('click', function(){ vista(clave); });
 		});
 		// 3) Chips que ya vienen en el HTML («Ver cómo queda»): clic en su fila.

@@ -12,6 +12,11 @@
  * Panel: alojamiento, paso «Cómo es» (clmasc, clmasa, clanim; modulos/panel-alojamientos.php);
  *        experiencia, paso «Datos» (clevma, clevmn, clevan; modulos/panel-eventos.php).
  * Ficha (Bricks): [cl_mascotas] y, para la condición del bloque, {echo:cl_mascotas_hay}.
+ * Hero (1.6.0): {echo:cl_mascotas_corto} → «Acepta mascotas» / «Mascotas a consultar» (con «No», vacío: no va arriba).
+ * Filtro: las fichas con «Sí» llevan el término «Mascotas» (slug mascotas) de la taxonomía «Especial para»,
+ * así aparece como opción en el filtro de Bricks. Lo pone y lo saca el sistema (no se elige en el panel).
+ * Orden del filtro: meta de término cl_orden (familias 1, grupos 2, parejas 3, mascotas 9); en Bricks, el filtro
+ * ordena por «meta_value_num» con la clave cl_orden, así Mascotas queda última.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -99,6 +104,90 @@ function cl_mascotas_frase( $estado, $tipo ) {
 	);
 	return $frases[ $tipo ][ $estado ] ?? '';
 }
+
+// {echo:cl_mascotas_corto} → texto corto para el hero. Con «No» o sin responder: vacío.
+function cl_mascotas_corto( $post_id = 0 ) {
+	$d = cl_mascotas_datos( $post_id );
+	if ( 'Sí' === $d['estado'] ) {
+		return 'evento' === get_post_type( absint( $post_id ) ? absint( $post_id ) : get_the_ID() ) ? 'Se puede ir con mascotas' : 'Acepta mascotas';
+	}
+	return 'A consultar' === $d['estado'] ? 'Mascotas a consultar' : '';
+}
+
+add_filter( 'bricks/code/echo_function_names', function ( $names ) {
+	return array_merge( (array) $names, array( 'cl_mascotas_corto' ) );
+} );
+
+// ---------- Filtro: término «Con mascotas» en «Especial para» ----------
+
+function cl_mascotas_termino_id() {
+	if ( ! taxonomy_exists( 'especial' ) ) {
+		return 0;
+	}
+	$t = term_exists( 'mascotas', 'especial' );
+	if ( ! $t ) {
+		$t = wp_insert_term( 'Mascotas', 'especial', array( 'slug' => 'mascotas' ) );
+	}
+	return is_wp_error( $t ) || ! $t ? 0 : (int) $t['term_id'];
+}
+
+// Pone o saca el término según el campo (solo «Sí»).
+function cl_mascotas_sync( $id ) {
+	static $en_curso = false;
+	$id = (int) $id;
+	if ( $en_curso || ! in_array( get_post_type( $id ), array( 'alojamiento', 'evento' ), true ) ) {
+		return;
+	}
+	$term = cl_mascotas_termino_id();
+	if ( ! $term ) {
+		return;
+	}
+	$en_curso = true;
+	$tiene    = has_term( $term, 'especial', $id );
+	$debe     = 'Sí' === get_post_meta( $id, 'mascotas', true );
+	if ( $debe && ! $tiene ) {
+		wp_set_object_terms( $id, array( $term ), 'especial', true );
+	} elseif ( ! $debe && $tiene ) {
+		wp_remove_object_terms( $id, array( $term ), 'especial' );
+	}
+	$en_curso = false;
+}
+
+add_action( 'updated_post_meta', 'cl_mascotas_sync_meta', 10, 3 );
+add_action( 'added_post_meta', 'cl_mascotas_sync_meta', 10, 3 );
+add_action( 'deleted_post_meta', 'cl_mascotas_sync_meta', 10, 3 );
+function cl_mascotas_sync_meta( $mid, $id, $key ) {
+	if ( 'mascotas' === $key ) {
+		cl_mascotas_sync( $id );
+	}
+}
+// El panel guarda «Especial para» reemplazando los términos: se vuelve a poner si corresponde.
+add_action( 'set_object_terms', function ( $id, $terms, $tt_ids, $taxonomy ) {
+	if ( 'especial' === $taxonomy ) {
+		cl_mascotas_sync( $id );
+	}
+}, 10, 4 );
+
+// Una vez por versión: todas las fichas.
+add_action( 'init', function () {
+	if ( get_option( 'cl_mascotas_sync' ) === CLP_VERSION . '.2' || ! taxonomy_exists( 'especial' ) ) {
+		return;
+	}
+	$term = cl_mascotas_termino_id();
+	if ( $term ) {
+		wp_update_term( $term, 'especial', array( 'name' => 'Mascotas' ) ); // antes «Con mascotas» (staging)
+	}
+	foreach ( array( 'familias' => 1, 'ninos' => 2, 'grupos' => 3, 'parejas' => 4, 'mascotas' => 9 ) as $slug => $orden ) {
+		$t = get_term_by( 'slug', $slug, 'especial' );
+		if ( $t ) {
+			update_term_meta( $t->term_id, 'cl_orden', $orden );
+		}
+	}
+	foreach ( get_posts( array( 'post_type' => array( 'alojamiento', 'evento' ), 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+		cl_mascotas_sync( $id );
+	}
+	update_option( 'cl_mascotas_sync', CLP_VERSION . '.2', false );
+}, 30 );
 
 // ---------- Ficha: [cl_mascotas] ----------
 

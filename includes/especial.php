@@ -15,6 +15,9 @@
  * guarda la ficha sin término. cl_especial_valor_form() da el valor del formulario: el slug o «todos».
  * Una sola vez (opción clp_especial_133): las fichas con más de una marca quedan en «Para todos» (marcar
  * varias quería decir «sirve para todos»).
+ *
+ * 1.6.2: «Niños y niñas» (slug ninos), solo en el formulario de experiencias (clevep). El término se crea una vez
+ * (opción clp_especial_162); el orden del filtro (cl_orden) lo pone includes/mascotas.php.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -23,6 +26,7 @@ function cl_especial_opciones() {
 	return array(
 		'parejas'  => 'Parejas',
 		'familias' => 'Familias',
+		'ninos'    => 'Niños y niñas', // 1.6.2: actividades pensadas para chicos (talleres, escuelas, colonias)
 		'grupos'   => 'Grupos',
 	);
 }
@@ -69,6 +73,19 @@ add_action( 'init', function () {
 	}
 	update_option( 'clp_especial_1111', array( 'fecha' => current_time( 'mysql' ), 'alojamientos' => $pasados ), false );
 }, 20 );
+
+// 1.6.2: términos que faltan (Niños y niñas), una sola vez.
+add_action( 'init', function () {
+	if ( get_option( 'clp_especial_162' ) || ! taxonomy_exists( 'especial' ) ) {
+		return;
+	}
+	foreach ( cl_especial_opciones() as $slug => $nombre ) {
+		if ( ! term_exists( $slug, 'especial' ) ) {
+			wp_insert_term( $nombre, 'especial', array( 'slug' => $slug ) );
+		}
+	}
+	update_option( 'clp_especial_162', current_time( 'mysql' ), false );
+}, 21 );
 
 // ID de la característica vieja «Ideal para parejas» (se busca por nombre: el ID puede variar entre sitios).
 function cl_especial_caract_vieja_ids() {

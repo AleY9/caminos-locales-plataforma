@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.1 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.2 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,15 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.2
+* Mascotas: se suman los dos cambios de la 1.6.0 que habían quedado afuera de main (texto del hero
+  {echo:cl_mascotas_corto} y término «Mascotas» de «Especial para», que pone y saca el sistema, con el orden
+  del filtro en la meta de término cl_orden).
+* «Especial para»: opción «Niños y niñas» (slug ninos) para experiencias. Orden del filtro: Familias,
+  Niños y niñas, Grupos, Parejas, Mascotas. Marcada como novedad en la pregunta (clevep).
+* Novedades: el chip «Nuevo» pasa a lleno (verde oscuro) y la pregunta del formulario se marca con un recuadro
+  verde claro; los dos se van con el clic.
+
 1.6.1
 * Novedades del panel (includes/novedades.php): chip «Nuevo» en lo que se suma al panel. Se va cuando la
   persona hace clic en el elemento (meta de usuario _cl_novedades_vistas) o solo a los 30 días. No se muestra a
@@ -58,6 +67,11 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Panel: alojamiento, paso «Cómo es» (clmasc, clmasa, clanim); experiencia, paso «Datos» (clevma, clevmn, clevan).
   Sin marcar no se toca lo guardado. «Mascotas» como sugerencia opcional en «Ver cómo queda».
   Ficha: [cl_mascotas] (huella + frase + aclaración + animales) y {echo:cl_mascotas_hay} para la condición.
+  Hero: {echo:cl_mascotas_corto} («Acepta mascotas» / «Mascotas a consultar»; con «No» no va arriba).
+  Filtro: con «Sí», la ficha lleva el término «Mascotas» (slug mascotas) de «Especial para», que pone y saca
+  el sistema; así sale como opción en el filtro. No aparece en el panel ni en el texto «Especial para…».
+  Orden de las opciones: meta de término cl_orden (Familias, Grupos, Parejas, Mascotas); los filtros de Bricks
+  ordenan por meta_value_num con la clave cl_orden.
 
 1.5.7
 * Redirección 301 de /experiencias/ al listado de Experiencias (10272, /agenda/), en
