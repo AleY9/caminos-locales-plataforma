@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.5.7 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.0 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,14 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.0
+* Mascotas en alojamientos y experiencias, cada uno por separado (includes/mascotas.php): «¿Se aceptan
+  mascotas?» Sí / No / A consultar, una aclaración corta y «Animales que hay en el lugar» (los tres opcionales,
+  150 caracteres). Campos ACF locales mascotas, mascotas_aclaracion y animales_en_el_lugar.
+  Panel: alojamiento, paso «Cómo es» (clmasc, clmasa, clanim); experiencia, paso «Datos» (clevma, clevmn, clevan).
+  Sin marcar no se toca lo guardado. «Mascotas» como sugerencia opcional en «Ver cómo queda».
+  Ficha: [cl_mascotas] (huella + frase + aclaración + animales) y {echo:cl_mascotas_hay} para la condición.
+
 1.5.7
 * Redirección 301 de /experiencias/ al listado de Experiencias (10272, /agenda/), en
   modulos/redirecciones-sumate.php. Antes WordPress adivinaba /panel/experiencias/ y mandaba al acceso del panel.

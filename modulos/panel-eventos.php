@@ -405,6 +405,9 @@ function cl_ev_pasos() {
 			'clevdo' => 'donde_ocurre',
 			'clevca' => 'categorias',
 			'clevep' => 'especial',
+			'clevma' => 'mascotas',             // 1.6.0 (includes/mascotas.php)
+			'clevmn' => 'mascotas_aclaracion',
+			'clevan' => 'animales_en_el_lugar',
 		),
 	);
 }
@@ -473,6 +476,9 @@ function cl_ev_valor( $campo ) {
 			return function_exists( 'cl_especial_leer' ) ? implode( ',', cl_especial_leer( $id ) ) : '';
 		case 'breve_descripcion':
 		case 'precio_de_la_actividad':
+		case 'mascotas':             // 1.6.0
+		case 'mascotas_aclaracion':
+		case 'animales_en_el_lugar':
 			return (string) get_post_meta( $id, $campo, true );
 	}
 	return '';
@@ -546,6 +552,18 @@ add_action( 'bricks/form/custom_action', function ( $form ) {
 		'precio_de_la_actividad' => array( trim( sanitize_text_field( $v( 'clevpr' ) ) ), 80 ),
 		'rango_fechas'           => array( trim( sanitize_text_field( $v( 'clevra' ) ) ), 100 ),
 	);
+	// 1.6.0: mascotas. Los textos solo se tocan si el formulario los trae.
+	$masc = array();
+	foreach ( array( 'clevmn' => 'mascotas_aclaracion', 'clevan' => 'animales_en_el_lugar' ) as $fid => $c ) {
+		if ( array_key_exists( 'form-field-' . $fid, $f ) ) {
+			$masc[ $c ] = array( trim( sanitize_text_field( $v( $fid ) ) ), 150 );
+		}
+	}
+	foreach ( $masc as $c => $x ) {
+		if ( mb_strlen( $x[0] ) > $x[1] ) {
+			return $error( 'Un texto supera el largo máximo (' . $x[1] . ' caracteres).' );
+		}
+	}
 	foreach ( $campos as $c => $x ) {
 		if ( mb_strlen( $x[0] ) > $x[1] ) {
 			return $error( 'Un texto supera el largo máximo (' . $x[1] . ' caracteres).' );
@@ -614,6 +632,13 @@ add_action( 'bricks/form/custom_action', function ( $form ) {
 	// (lo avisa el oculto clevex), sin marcas = se vacía.
 	if ( function_exists( 'cl_especial_guardar' ) && ( array_key_exists( 'form-field-clevep', $f ) || array_key_exists( 'form-field-clevex', $f ) ) ) {
 		cl_especial_guardar( $ev, isset( $f['form-field-clevep'] ) ? $f['form-field-clevep'] : array() );
+	}
+	// 1.6.0: mascotas (sin marcar = no se toca).
+	if ( in_array( $v( 'clevma' ), array( 'Sí', 'No', 'A consultar' ), true ) ) {
+		update_field( 'field_cl_mascotas', $v( 'clevma' ), $ev );
+	}
+	foreach ( $masc as $c => $x ) {
+		update_field( 'field_cl_' . $c, $x[0], $ev );
 	}
 	update_field( $k['fecha_del_evento'], $ini, $ev );
 	update_field( $k['fecha_de_finalizacion'], $fin, $ev );
@@ -812,6 +837,7 @@ function cl_ev_chequeo( $id ) {
 		array( 'En una línea', '' !== trim( (string) get_post_meta( $id, 'breve_descripcion', true ) ), 'datos' ),
 		array( 'Precio', '' !== trim( (string) get_post_meta( $id, 'precio_de_la_actividad', true ) ), 'datos' ),
 		array( 'Más fotos', count( cl_ev_galeria( $id ) ) >= 1, 'fotos' ),
+		array( 'Mascotas', '' !== (string) get_post_meta( $id, 'mascotas', true ), 'datos' ), // 1.6.0
 	);
 	if ( cl_ev_en_otro_lugar( $id ) ) {
 		$suger[] = array( 'Mapa del lugar', '' !== trim( (string) get_post_meta( $id, 'ubicacion', true ) ), 'datos' );
