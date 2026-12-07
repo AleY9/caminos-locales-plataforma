@@ -146,7 +146,8 @@ add_action( 'wp_footer', function () {
 			var inp = document.querySelector('[name="form-field-' + id + '"],[name="form-field-' + id + '[]"]');
 			var g = inp && inp.closest('.form-group');
 			if (!g) { return; }
-			var l = g.querySelector('label');
+			// Título de la pregunta: <label> en texto; <div class="label"> en opciones (no el <label> de cada opción).
+			var l = g.querySelector(':scope > .label, :scope > label');
 			if (l && !l.querySelector('[data-novedad-chip]')) { l.appendChild(chip(clave)); }
 			g.addEventListener('click', function(){ vista(clave); });
 		});
