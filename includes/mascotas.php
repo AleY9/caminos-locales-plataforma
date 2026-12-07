@@ -177,7 +177,7 @@ add_action( 'init', function () {
 	if ( $term ) {
 		wp_update_term( $term, 'especial', array( 'name' => 'Mascotas' ) ); // antes «Con mascotas» (staging)
 	}
-	foreach ( array( 'familias' => 1, 'grupos' => 2, 'parejas' => 3, 'mascotas' => 9 ) as $slug => $orden ) {
+	foreach ( array( 'familias' => 1, 'ninos' => 2, 'grupos' => 3, 'parejas' => 4, 'mascotas' => 9 ) as $slug => $orden ) {
 		$t = get_term_by( 'slug', $slug, 'especial' );
 		if ( $t ) {
 			update_term_meta( $t->term_id, 'cl_orden', $orden );
