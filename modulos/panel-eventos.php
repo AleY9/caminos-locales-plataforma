@@ -837,7 +837,7 @@ function cl_ev_chequeo( $id ) {
 		array( 'En una línea', '' !== trim( (string) get_post_meta( $id, 'breve_descripcion', true ) ), 'datos' ),
 		array( 'Precio', '' !== trim( (string) get_post_meta( $id, 'precio_de_la_actividad', true ) ), 'datos' ),
 		array( 'Más fotos', count( cl_ev_galeria( $id ) ) >= 1, 'fotos' ),
-		array( 'Mascotas', '' !== (string) get_post_meta( $id, 'mascotas', true ), 'datos' ), // 1.6.0
+		array( 'Mascotas', '' !== (string) get_post_meta( $id, 'mascotas', true ), 'datos', 'mascotas' ), // 1.6.0; 1.6.1: cuarto valor = novedad
 	);
 	if ( cl_ev_en_otro_lugar( $id ) ) {
 		$suger[] = array( 'Mapa del lugar', '' !== trim( (string) get_post_meta( $id, 'ubicacion', true ) ), 'datos' );
@@ -1488,7 +1488,7 @@ add_shortcode( 'cl_panel_ev_vista', function () {
 			<?php if ( $o[1] ) : ?>
 				<div class="clv-row"><span class="clv-i clv-ok">✓</span><?php echo esc_html( $o[0] ); ?></div>
 			<?php else : ?>
-				<div class="clv-row"><span class="clv-i clv-opc">!</span><?php echo esc_html( $o[0] ); ?> <span style="color:#7a8583;font-size:14px">(opcional)</span><a href="<?php echo esc_url( cl_ev_url( $id, $o[2] ) ); ?>">Agregar</a></div>
+				<div class="clv-row"><span class="clv-i clv-opc">!</span><?php echo esc_html( $o[0] ); ?> <span style="color:#7a8583;font-size:14px">(opcional)</span><?php echo function_exists( 'cl_novedad_chip' ) ? cl_novedad_chip( $o[3] ?? '' ) : ''; // 1.6.1 ?><a href="<?php echo esc_url( cl_ev_url( $id, $o[2] ) ); ?>">Agregar</a></div>
 			<?php endif; ?>
 		<?php endforeach; ?>
 	</div>

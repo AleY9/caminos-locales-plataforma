@@ -596,7 +596,7 @@ function cl_aloj_chequeo( $id ) {
 		array( 'Al menos 2 fotos más', count( cl_aloj_galeria( $id ) ) >= 2, 'fotos' ),
 		array( 'Precio', '' !== trim( (string) get_post_meta( $id, 'precio', true ) ), 'reservas' ),
 		array( 'Cómo reservar', '' !== trim( (string) get_post_meta( $id, 'reservas', true ) ), 'reservas' ),
-		array( 'Mascotas', '' !== (string) get_post_meta( $id, 'mascotas', true ), 'como' ), // 1.6.0
+		array( 'Mascotas', '' !== (string) get_post_meta( $id, 'mascotas', true ), 'como', 'mascotas' ), // 1.6.0; 1.6.1: cuarto valor = novedad
 	);
 	return array( $oblig, $suger );
 }
@@ -1155,7 +1155,7 @@ add_shortcode( 'cl_panel_aloj_vista', function () {
 			<?php if ( $o[1] ) : ?>
 				<div class="clv-row"><span class="clv-i clv-ok">✓</span><?php echo esc_html( $o[0] ); ?></div>
 			<?php else : ?>
-				<div class="clv-row"><span class="clv-i clv-opc">!</span><?php echo esc_html( $o[0] ); ?> <span style="color:#7a8583;font-size:14px">(opcional)</span><a href="<?php echo esc_url( cl_aloj_url( $id, $o[2] ) ); ?>">Agregar</a></div>
+				<div class="clv-row"><span class="clv-i clv-opc">!</span><?php echo esc_html( $o[0] ); ?> <span style="color:#7a8583;font-size:14px">(opcional)</span><?php echo function_exists( 'cl_novedad_chip' ) ? cl_novedad_chip( $o[3] ?? '' ) : ''; // 1.6.1 ?><a href="<?php echo esc_url( cl_aloj_url( $id, $o[2] ) ); ?>">Agregar</a></div>
 			<?php endif; ?>
 		<?php endforeach; ?>
 	</div>
