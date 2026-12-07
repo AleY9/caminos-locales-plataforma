@@ -131,6 +131,10 @@ function cl_aloj_campos() {
 		'condiciones_del_alojamiento'             => array( 'tipo' => 'textarea', 'max' => 2000 ),
 		'recomendaciones'                         => array( 'tipo' => 'textarea', 'max' => 2000 ),
 		'email_del_emprendimiento'                => array( 'tipo' => 'opcion', 'opciones' => array( 'Sí', 'No' ) ),
+		// 1.6.0: mascotas (includes/mascotas.php). Sin marcar = no se toca.
+		'mascotas'                                => array( 'tipo' => 'opcion', 'opciones' => array( 'Sí', 'No', 'A consultar' ) ),
+		'mascotas_aclaracion'                     => array( 'tipo' => 'texto', 'max' => 150 ),
+		'animales_en_el_lugar'                    => array( 'tipo' => 'texto', 'max' => 150 ),
 	);
 }
 
@@ -138,7 +142,7 @@ function cl_aloj_campos() {
 function cl_aloj_pasos() {
 	return array(
 		'aloj_basico'   => array( 'clnoma' => 'titulo', 'cltipo' => 'tipo', 'clcapa' => 'capacidad', 'clcapn' => 'capacidad_nota', 'clsupe' => 'superficie', 'cldesa' => 'contenido' ),
-		'aloj_como'     => array( 'clcara' => 'caracteristicas', 'clespe' => 'especial', 'cltban' => 'tipo_de_bano', 'clalim' => 'alimentacion', 'clserv' => 'servicios_disponibles_y_caracteristicas' ),
+		'aloj_como'     => array( 'clcara' => 'caracteristicas', 'clespe' => 'especial', 'cltban' => 'tipo_de_bano', 'clalim' => 'alimentacion', 'clserv' => 'servicios_disponibles_y_caracteristicas', 'clmasc' => 'mascotas', 'clmasa' => 'mascotas_aclaracion', 'clanim' => 'animales_en_el_lugar' ),
 		'aloj_reservas' => array( 'clprec' => 'precio', 'clrese' => 'reservas', 'clures' => 'url_reserva', 'clcond' => 'condiciones_del_alojamiento', 'clrecm' => 'recomendaciones', 'clmost' => 'email_del_emprendimiento' ),
 	);
 }
@@ -592,6 +596,7 @@ function cl_aloj_chequeo( $id ) {
 		array( 'Al menos 2 fotos más', count( cl_aloj_galeria( $id ) ) >= 2, 'fotos' ),
 		array( 'Precio', '' !== trim( (string) get_post_meta( $id, 'precio', true ) ), 'reservas' ),
 		array( 'Cómo reservar', '' !== trim( (string) get_post_meta( $id, 'reservas', true ) ), 'reservas' ),
+		array( 'Mascotas', '' !== (string) get_post_meta( $id, 'mascotas', true ), 'como' ), // 1.6.0
 	);
 	return array( $oblig, $suger );
 }
