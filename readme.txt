@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.0 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.1 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,14 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.1
+* Novedades del panel (includes/novedades.php): chip «Nuevo» en lo que se suma al panel. Se va cuando la
+  persona hace clic en el elemento (meta de usuario _cl_novedades_vistas) o solo a los 30 días. No se muestra a
+  quien se registró después de la fecha de la novedad. Dónde se marca: atributo data-novedad="clave" en Bricks;
+  campos de formularios en cl_novedades(); sugerencias de «Ver cómo queda» con un cuarto valor.
+  {echo:cl_novedad('clave')} sirve como condición en Bricks. Primera novedad: Mascotas (preguntas clmasc y
+  clevma, y la sugerencia en «Ver cómo queda»).
+
 1.6.0
 * Mascotas en alojamientos y experiencias, cada uno por separado (includes/mascotas.php): «¿Se aceptan
   mascotas?» Sí / No / A consultar, una aclaración corta y «Animales que hay en el lugar» (los tres opcionales,
