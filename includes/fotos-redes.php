@@ -117,5 +117,5 @@ function cl_fotos_redes_admin( $emp_id ) {
 	} else {
 		$txt = 'Sin responder: el dueño todavía no vio la casilla. Pedí permiso antes de usarlas.';
 	}
-	return '<div style="border-top:1px solid #e9d3a4;padding-top:10px;font-size:15px;color:#3d4b49"><strong>Fotos en redes:</strong> ' . $txt . '</div>';
+	return '<div class="clp-adm-fila"><div><strong>Fotos en redes:</strong> ' . $txt . '</div></div>';
 }

@@ -317,49 +317,51 @@ add_action( 'admin_post_clp_panel_admin', function () {
 	exit;
 } );
 
-// 1.1.10: bloque de Mi panel para el administrador: el procedimiento, nueva ficha e «Invitar al dueño».
+// 1.1.10: bloque de Mi panel para el administrador. 1.6.3: separado en dos piezas para el recuadro en dos
+// columnas (clp_panel_admin_dueno a la izquierda, clp_panel_admin_nueva a la derecha); estilos en clases.
 function clp_panel_admin_extra( $id ) {
-	$post = admin_url( 'admin-post.php' );
-	$nonce = wp_nonce_field( 'clp_panel_admin', '_wpnonce', true, false );
-	$btn  = 'min-height:44px;border-radius:10px;border:0;background:#1f4645;color:#fff;font-weight:700;font-size:15px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none';
-	$h    = '';
+	return clp_panel_admin_nueva() . ( $id ? clp_panel_admin_dueno( $id ) : '' );
+}
 
-	// Nueva ficha.
-	$h .= '<form method="post" action="' . esc_url( $post ) . '" style="display:flex;gap:8px;flex-wrap:wrap">';
-	$h .= '<input type="hidden" name="action" value="clp_panel_admin"><input type="hidden" name="clp_accion" value="nueva">' . $nonce;
-	$h .= '<input type="text" name="clp_nombre" required maxlength="100" placeholder="Nombre del emprendimiento nuevo" style="flex:1 1 220px;height:44px;border:1px solid #c9a76a;border-radius:10px;padding:0 12px;font-size:16px;background:#fff">';
-	$h .= '<button style="' . $btn . '">+ Nueva ficha</button></form>';
-
-	// Invitar al dueño de la ficha elegida.
-	if ( $id ) {
-		$dueno = clp_inv_dueno( $id );
-		$h    .= '<div style="border-top:1px solid #e9d3a4;padding-top:10px;display:flex;flex-direction:column;gap:6px">';
-		if ( $dueno ) {
-			$h .= '<div style="font-size:15px;color:#3d4b49"><strong>Dueño:</strong> ' . esc_html( $dueno->display_name ) . ' (' . esc_html( $dueno->user_email ) . '). Ya tiene su cuenta: no hace falta invitarlo.</div>';
-		} else {
-			$v  = clp_inv_de_ficha( $id );
-			$h .= '<div style="font-size:15px;font-weight:700;color:#6b4300">Invitar al dueño</div>';
-			if ( $v ) {
-				$h .= '<div style="font-size:14px;color:#3d4b49">Enlace listo, vigente hasta el ' . esc_html( wp_date( 'd/m', $v['vence'] ) ) . '. Mandalo por WhatsApp: al usarlo, el dueño crea su cuenta con su email y la ficha pasa a ser suya.</div>';
-				$h .= '<input type="text" readonly value="' . esc_attr( $v['enlace'] ) . '" onclick="this.select()" style="height:40px;border:1px solid #c9a76a;border-radius:10px;padding:0 10px;font-size:13px;background:#fff">';
-				$h .= '<a href="' . esc_url( 'https://wa.me/?text=' . rawurlencode( clp_inv_mensaje( $v ) ) ) . '" target="_blank" rel="noopener" style="' . $btn . ';background:#25803c;align-self:flex-start">Mandar por WhatsApp</a>';
-			} else {
-				$h .= '<div style="font-size:14px;color:#3d4b49">Cuando la ficha esté lista, creá el enlace y mandáselo. No hace falta su email: lo pone él al crear su cuenta.</div>';
-				$h .= '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="clp_panel_admin"><input type="hidden" name="clp_accion" value="invitar"><input type="hidden" name="emp" value="' . (int) $id . '">' . $nonce;
-				$h .= '<button style="' . $btn . '">Crear enlace de invitación</button></form>';
-			}
-		}
-		$h .= '</div>';
-	}
-
-	// El procedimiento.
-	$h .= '<details style="font-size:14px;color:#3d4b49"><summary style="cursor:pointer;font-weight:700;color:#6b4300;min-height:36px;display:flex;align-items:center">Cómo cargar una ficha por alguien</summary><ol style="margin:4px 0 6px 18px;padding:0;line-height:1.5">';
+// Nueva ficha a nombre del administrador y el procedimiento.
+function clp_panel_admin_nueva() {
+	$h  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	$h .= '<input type="hidden" name="action" value="clp_panel_admin"><input type="hidden" name="clp_accion" value="nueva">' . wp_nonce_field( 'clp_panel_admin', '_wpnonce', true, false );
+	$h .= '<input type="text" name="clp_nombre" class="clp-adm-campo" required maxlength="100" placeholder="Nombre del emprendimiento" aria-label="Nombre del emprendimiento nuevo">';
+	$h .= '<button class="clp-adm-btn">+ Nueva ficha</button></form>';
+	$h .= '<details><summary>Cómo cargar una ficha por alguien</summary><ol>';
 	$h .= '<li><strong>+ Nueva ficha</strong> con el nombre del emprendimiento (queda en borrador, a tu nombre).</li>';
 	$h .= '<li>Completala con los pasos del panel, como lo haría el emprendedor. Si querés, publicala.</li>';
 	$h .= '<li><strong>Crear enlace de invitación</strong> y <strong>Mandar por WhatsApp</strong>.</li>';
 	$h .= '<li>El dueño abre el enlace, pone su nombre, email y contraseña, y la ficha pasa a ser suya, con sus alojamientos y experiencias. Te llega un correo.</li>';
 	$h .= '</ol>No uses cuentas con tu email o alias: la ficha tiene que quedar a tu nombre hasta que el dueño la reclame.</details>';
 	return $h;
+}
+
+// Dueño de la ficha elegida, o «Invitar al dueño».
+function clp_panel_admin_dueno( $id ) {
+	if ( ! $id ) {
+		return '';
+	}
+	$post  = admin_url( 'admin-post.php' );
+	$dueno = clp_inv_dueno( $id );
+	$h     = '<div class="clp-adm-fila">';
+	if ( $dueno ) {
+		$h .= '<div><strong>Dueño:</strong> ' . esc_html( $dueno->display_name ) . ' (' . esc_html( $dueno->user_email ) . '). Ya tiene su cuenta: no hace falta invitarlo.</div>';
+	} else {
+		$v  = clp_inv_de_ficha( $id );
+		$h .= '<div class="clp-adm-aviso">Invitar al dueño</div>';
+		if ( $v ) {
+			$h .= '<div class="clp-adm-chico">Enlace listo, vigente hasta el ' . esc_html( wp_date( 'd/m', $v['vence'] ) ) . '. Mandalo por WhatsApp: al usarlo, el dueño crea su cuenta con su email y la ficha pasa a ser suya.</div>';
+			$h .= '<input type="text" class="clp-adm-campo clp-adm-campo--chico" readonly value="' . esc_attr( $v['enlace'] ) . '" onclick="this.select()" aria-label="Enlace de invitación">';
+			$h .= '<a href="' . esc_url( 'https://wa.me/?text=' . rawurlencode( clp_inv_mensaje( $v ) ) ) . '" target="_blank" rel="noopener" class="clp-adm-btn clp-adm-btn--wa">Mandar por WhatsApp</a>';
+		} else {
+			$h .= '<div class="clp-adm-chico">Cuando la ficha esté lista, creá el enlace y mandáselo. No hace falta su email: lo pone él al crear su cuenta.</div>';
+			$h .= '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="clp_panel_admin"><input type="hidden" name="clp_accion" value="invitar"><input type="hidden" name="emp" value="' . (int) $id . '">' . wp_nonce_field( 'clp_panel_admin', '_wpnonce', true, false );
+			$h .= '<button class="clp-adm-btn">Crear enlace de invitación</button></form>';
+		}
+	}
+	return $h . '</div>';
 }
 
 add_action( 'admin_post_clp_invitacion', function () {
