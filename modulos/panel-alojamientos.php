@@ -1508,6 +1508,20 @@ function cl_aloj_pi( $dato ) {
 			return esc_url( cl_aloj_url_lista( $emp ) );
 		case 'accion':
 			return $ids ? 'Ver y editar →' : 'Agregar →';
+		case 'chip': // 1.6.4: estado para el chip de la tarjeta (chip_slug: publish · pending · draft).
+		case 'chip_slug':
+			$pub = 0;
+			foreach ( $ids as $a ) {
+				$pub += 'publish' === get_post_status( $a ) ? 1 : 0;
+			}
+			if ( ! $ids ) {
+				$e = array( 'Sin cargar', 'draft' );
+			} elseif ( $pub === count( $ids ) ) {
+				$e = array( 1 === $pub ? 'Publicado' : 'Publicados', 'publish' );
+			} else {
+				$e = array( $pub ? 'Hay borradores' : 'En borrador', 'pending' );
+			}
+			return 'chip' === $dato ? $e[0] : $e[1];
 		case 'txt':
 			if ( ! $ids ) {
 				return 'Todavía no cargaste ninguno';
