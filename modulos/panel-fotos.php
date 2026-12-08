@@ -260,7 +260,7 @@ add_shortcode( 'cl_panel_fotos', function () {
 		$h .= '<div class="clf-img">' . ( $url ? '<img src="' . esc_url( $url ) . '" alt="">' : '<span class="clf-vacio">Sin foto</span>' ) . '<div class="clf-estado" hidden></div></div>';
 		$h .= '<div class="clf-btns"><label class="clf-btn clf-subir"><input type="file" accept="image/*" hidden><span>' . ( $url ? 'Cambiar' : 'Subir foto' ) . '</span></label>';
 		$h .= '<button type="button" class="clf-btn clf-quitar"' . ( ( $url && ! $sin_quitar ) ? '' : ' hidden' ) . '>Quitar</button></div>';
-		$h .= '<div class="clf-error" hidden></div></div>';
+		$h .= '<div class="clf-error" hidden></div>' . ( 'extra' === $slot ? '<div class="clf-nota" hidden></div>' : '' ) . '</div>';
 		return $h;
 	};
 
@@ -289,6 +289,8 @@ add_shortcode( 'cl_panel_fotos', function () {
 .clf-dos{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:560px){.clf-dos{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
 .clf-vertical .clf-img{aspect-ratio:4/5}
+.clf-vertical .clf-img img{object-fit:contain}
+.clf-nota{background:#fff6dc;color:#5c4a12;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.4}
 .clf-vacio{font-size:14px;color:#7a8583}
 .clf-estado{position:absolute;inset:auto 0 0 0;background:rgba(31,70,69,.88);color:#fff;font-size:14px;font-weight:700;padding:8px 10px;text-align:center}
 .clf-btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -305,7 +307,7 @@ add_shortcode( 'cl_panel_fotos', function () {
 <div class="clf" data-pub="<?php echo 'publish' === get_post_status( $emp_id ) ? '1' : ''; ?>" data-emp="<?php echo (int) $emp_id; ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'cl_fotos_' . $emp_id ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
 	<p class="clf-p">Subí las fotos tal como salen del celular: nosotros las achicamos y optimizamos. Cada foto se guarda sola, apenas termina de subir.</p>
 	<details><summary>? Qué fotos funcionan mejor</summary><div><ul>
-		<li><strong>Horizontales</strong> y con luz natural (mañana temprano o atardecer).</li>
+		<li><strong>Horizontales</strong> (salvo el afiche) y con luz natural (mañana temprano o atardecer).</li>
 		<li><strong>Personas haciendo cosas</strong>: caminando, cocinando, en un taller. Transmiten más que un lugar vacío.</li>
 		<li>Sin textos, marcos ni logos encima, y que no sean capturas de pantalla.</li>
 		<li>Fotos propias o con permiso de quien las sacó.</li>
@@ -315,7 +317,7 @@ add_shortcode( 'cl_panel_fotos', function () {
 	<div class="clf-sec">
 		<div class="clf-dos">
 			<?php echo $tarjeta( 'principal', 'Foto o logo', 'La que aparece en tu tarjeta de «Servicios locales»: vos trabajando, lo que hacés o tu logo.', true ); // phpcs:ignore ?>
-			<?php echo $tarjeta( 'extra', 'Imagen extra (opcional)', 'Un afiche o una foto vertical (4:5) que se ve al abrir tu ficha. Si tiene fecha, acordate de sacarlo cuando pase.' ); // phpcs:ignore ?>
+			<?php echo $tarjeta( 'extra', 'Afiche o foto vertical (opcional)', 'Parada, como un afiche. Sirve para anunciar un taller o mostrar algo especial. Si tiene fecha, acordate de sacarla cuando pase.' ); // phpcs:ignore ?>
 		</div>
 	</div>
 	<?php // 1.4.0: hasta 4 fotos de su trabajo, sin pasar a la ficha completa (usa foto1–foto4 de fotos_actividades). ?>
@@ -398,20 +400,27 @@ raiz.querySelectorAll('.clf-slot').forEach(function(el){
 	}
 	function ocupado(s,m){el.classList.toggle('clf-ocupado',s);estado.hidden=!s;estado.textContent=m||'';}
 	function falla(m){err.textContent=m;err.hidden=false;}
+	// 1.6.5: el afiche es para algo parado; si suben una foto acostada, se avisa (se ve entera, sin recortar).
+	var nota=el.querySelector('.clf-nota');
+	function revisarForma(url){
+		if(!nota)return;nota.hidden=true;if(!url)return;
+		var i=new Image();i.onload=function(){if(i.naturalWidth>i.naturalHeight*1.05){nota.textContent='Esta foto es horizontal. Se va a ver entera, pero este lugar es para un afiche o una foto parada. Si es una foto de tu trabajo, mejor subila en «Fotos de tu trabajo».';nota.hidden=false;}};i.src=url;
+	}
+	revisarForma((caja.querySelector('img')||{}).src);
 	input.addEventListener('change',function(){
 		var f=input.files&&input.files[0];input.value='';if(!f)return;err.hidden=true;
 		ocupado(true,'Preparando…');
 		achicar(f,slot).then(function(archivo){
 			var d=new FormData();d.append('op','subir');d.append('foto',archivo,archivo.name||'foto.jpg');
 			return enviar(slot,d,function(p){estado.textContent=p<100?'Subiendo… '+p+' %':'Optimizando…';});
-		}).then(function(r){ocupado(false);if(r.ok){mostrar(r.url);par();}else{falla(r.msg);}});
+		}).then(function(r){ocupado(false);if(r.ok){mostrar(r.url);par();revisarForma(r.url);}else{falla(r.msg);}});
 	});
 	var tQ;
 	quitar.addEventListener('click',function(){
 		if(!quitar.classList.contains('clf-seguro')){quitar.classList.add('clf-seguro');quitar.textContent='¿Seguro? Tocá de nuevo';clearTimeout(tQ);tQ=setTimeout(function(){quitar.classList.remove('clf-seguro');quitar.textContent='Quitar';},4000);return;}
 		clearTimeout(tQ);quitar.classList.remove('clf-seguro');quitar.textContent='Quitar';err.hidden=true;ocupado(true,'Quitando…');
 		var d=new FormData();d.append('op','quitar');
-		enviar(slot,d).then(function(r){ocupado(false);if(r.ok){mostrar('');par();}else{falla(r.msg);}});
+		enviar(slot,d).then(function(r){ocupado(false);if(r.ok){mostrar('');par();revisarForma('');}else{falla(r.msg);}});
 	});
 });
 })();
