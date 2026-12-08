@@ -44,10 +44,11 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
 
 == Cambios ==
 1.6.3
-* Mi panel, recuadro de carga asistida (solo admin): dos columnas en compu (≥992 px), «Ficha que estás
-  viendo» (selector, dueño/invitación, fotos en redes, cómo nos conoció, borrar al final) y «Nueva ficha»
-  (campo, botón y procedimiento), alineadas con la grilla nueva de Mi panel. En celular, una columna con
-  Nueva ficha al final. Los estilos pasan de estar en línea a clases (clp_panel_admin_css()).
+* Mi panel, carga asistida (solo admin): dos recuadros separados. «Ver y editar un emprendimiento» (amarillo:
+  selector, dueño/invitación, fotos en redes, cómo nos conoció, borrar al final) y «Crear un emprendimiento
+  nuevo» (aparte, fondo claro y borde punteado: campo, botón y procedimiento). En compu (≥992 px) uno al lado del
+  otro, alineados con la grilla nueva de Mi panel; en celular, uno debajo del otro. Los estilos pasan de estar
+  en línea a clases (clp_panel_admin_css()).
 * Criterio: las herramientas internas de admin van completas en el plugin (diseño incluido); lo que ven
   emprendedores y visitantes, en Bricks.
 
