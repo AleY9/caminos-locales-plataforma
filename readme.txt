@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.5 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.6 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,15 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.6
+* Ventana de servicio: si la descripción es larga, se muestran unas 8 líneas con «Leer más / Leer menos»
+  (solo cuando sobran 3 líneas o más). En el celular se esconde el botón de cookies mientras la ventana
+  está abierta (tapaba el WhatsApp de la barra fija del pie). El resto del cambio de la ventana (botones a
+  la derecha y fijos, barra en el celular, zona en una línea) está en Bricks, plantilla «Servicio (ventana)».
+* Mascotas: el ejemplo de «Aclaración sobre mascotas» cambia según la respuesta. Con Sí o A consultar:
+  «Ej: Perros con correa · Hasta 2 mascotas»; con No: «Ej: Por el ganado · Perros de asistencia sí».
+  Alojamientos (clmasc → clmasa) y experiencias (clevma → clevmn).
+
 1.6.5
 * Contacto oculto: lo que Bricks arma por REST para el visitante (bricks/v1/: la ventana de servicio,
   «cargar más», filtros) respeta «¿Qué se muestra en la web?». Antes la ventana mostraba el botón
