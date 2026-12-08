@@ -1286,6 +1286,19 @@ function cl_ev_pi( $dato ) {
 			return esc_url( cl_ev_url_lista( $emp ) );
 		case 'accion':
 			return $ids ? 'Ver y editar →' : 'Agregar →';
+		case 'chip': // 1.6.4: estado para el chip de la tarjeta (chip_slug: publish · pending · draft).
+		case 'chip_slug':
+			$act = count( array_filter( $ids, function ( $e ) {
+				return ! cl_ev_pasado( $e ) && 'publish' === get_post_status( $e );
+			} ) );
+			if ( ! $ids ) {
+				$e = array( 'Sin cargar', 'draft' );
+			} elseif ( $act ) {
+				$e = array( 1 === $act ? 'Activa' : 'Activas', 'publish' );
+			} else {
+				$e = array( 'Ninguna activa', 'pending' );
+			}
+			return 'chip' === $dato ? $e[0] : $e[1];
 		case 'txt':
 			if ( ! $ids ) {
 				return 'Todavía no cargaste ninguna';

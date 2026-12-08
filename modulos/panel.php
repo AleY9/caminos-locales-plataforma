@@ -1853,6 +1853,28 @@ function cl_pi( $dato ) {
 				return $l_h ? 'Ver y editar →' : 'Empezar →';
 			}
 			return $l_h ? esc_html( $l_h . ' de ' . $l_t . ' respondidas' ) : 'Sin empezar';
+		case 'saludo': // 1.6.4: saluda a la persona (nombre de su cuenta), no al emprendimiento.
+			$u = wp_get_current_user();
+			$n = $u && $u->exists() ? trim( (string) $u->first_name ) : '';
+			return esc_html( $n ? 'Hola, ' . $n : 'Hola' );
+		case 'faltan_links': // 1.6.4: «Te falta» con un enlace al paso de cada cosa.
+			list( , , $faltan ) = cl_panel_progreso( $id );
+			$links = array();
+			foreach ( $faltan as $f ) {
+				$links[] = '<a href="' . esc_url( cl_panel_url_falta( $f, $id ) ) . '">' . esc_html( $f ) . '</a>';
+			}
+			return implode( ', ', $links );
+		case 'lugar_chip': // 1.6.4: estado de «Cómo es llegar y estar» para el chip de la tarjeta.
+		case 'lugar_chip_slug':
+			list( $l_h, $l_t ) = cl_panel_lugar_progreso( $id );
+			$e = ! $l_h ? array( 'Sin empezar', 'draft' ) : ( $l_h < $l_t ? array( 'Falta algo', 'pending' ) : array( 'Completa', 'publish' ) );
+			return 'lugar_chip' === $dato ? $e[0] : $e[1];
+		case 'publicada': // 1.6.4: «1» si la ficha está publicada (para «Compartí tu ficha»).
+			return 'publish' === get_post_status( $id ) ? '1' : '';
+		case 'url_ver':
+			return 'publish' === get_post_status( $id ) ? esc_url( get_permalink( $id ) ) : '';
+		case 'wa_compartir':
+			return esc_url( 'https://wa.me/?text=' . rawurlencode( 'Te comparto ' . get_the_title( $id ) . ' en Caminos Locales: ' . get_permalink( $id ) ) );
 		case 'wa':
 			return esc_url( 'https://wa.me/59899247249?text=' . rawurlencode( 'Hola, necesito ayuda con mi ficha de Caminos Locales (' . get_the_title( $id ) . ')' ) );
 	}
@@ -1862,6 +1884,43 @@ function cl_pi( $dato ) {
 add_filter( 'bricks/code/echo_function_names', function ( $names ) {
 	return array_merge( (array) $names, array( 'cl_pi' ) );
 } );
+
+// 1.6.4: a qué paso lleva cada cosa de «Te falta» (claves de cl_panel_progreso()).
+function cl_panel_url_falta( $falta, $id ) {
+	$pasos = array(
+		'nombre'           => 'presentacion',
+		'descripción'      => 'presentacion',
+		'quiénes somos'    => 'presentacion',
+		'foto o logo'      => 'presentacion',
+		'actividades'      => 'actividades',
+		'foto principal'   => 'fotos',
+		'localidad'        => 'ubicacion',
+		'mapa'             => 'ubicacion',
+		'teléfono o email' => 'contacto',
+	);
+	$admin = current_user_can( 'manage_options' );
+	if ( 'cómo llegar' === $falta ) {
+		return home_url( '/panel/llegar-y-estar/' . ( $admin ? '?emp=' . (int) $id : '' ) );
+	}
+	$paso = isset( $pasos[ $falta ] ) ? $pasos[ $falta ] : 'presentacion';
+	return home_url( '/panel/emprendimiento/?paso=' . $paso . ( $admin ? '&emp=' . (int) $id : '' ) );
+}
+
+// 1.6.4: botones «Copiar enlace» de Mi panel (atributo data-cl-copiar="url" en Bricks).
+add_action( 'wp_footer', function () {
+	if ( ! is_page() || ! cl_panel_es_pagina( get_queried_object_id() ) ) {
+		return;
+	}
+	?>
+<script>document.addEventListener('click',function(e){
+	var b=e.target.closest('[data-cl-copiar]'); if(!b){return;}
+	e.preventDefault();
+	var u=b.getAttribute('data-cl-copiar'), t=b.textContent;
+	var ok=function(){b.textContent='¡Enlace copiado!';setTimeout(function(){b.textContent=t;},2000);};
+	if(navigator.clipboard){navigator.clipboard.writeText(u).then(ok);}else{var i=document.createElement('input');i.value=u;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();ok();}
+});</script>
+	<?php
+}, 41 );
 
 // [cl_panel_admin_emp] — recuadro de carga asistida (solo administradores). Queda entero en el plugin
 // (diseño incluido) porque es una herramienta interna: lo ve solo el administrador y la lógica está atada

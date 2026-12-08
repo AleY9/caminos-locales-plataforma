@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.3 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.4 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,15 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.4
+* Mi panel: datos nuevos para Bricks. cl_pi('saludo') (saluda con el nombre de la cuenta, no del
+  emprendimiento); cl_pi('faltan_links') («Te falta» con un enlace al paso de cada cosa,
+  cl_panel_url_falta()); chips de estado parejos en las 4 tarjetas: cl_pi('lugar_chip'/'lugar_chip_slug'),
+  cl_aloj_pi('chip'/'chip_slug'), cl_ev_pi('chip'/'chip_slug') (slugs publish · pending · draft, como el chip
+  de Mi emprendimiento).
+* «Compartí tu ficha»: cl_pi('publicada'), cl_pi('url_ver'), cl_pi('wa_compartir') y botones «Copiar enlace»
+  con el atributo data-cl-copiar="url".
+
 1.6.3
 * Mi panel, carga asistida (solo admin): dos recuadros separados. «Ver y editar un emprendimiento» (amarillo:
   selector, dueño/invitación, fotos en redes, cómo nos conoció, borrar al final) y «Crear un emprendimiento
