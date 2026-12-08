@@ -222,3 +222,31 @@ add_shortcode( 'cl_mascotas', function () {
 	}
 	return $h;
 } );
+
+// 1.6.6: el ejemplo de «Aclaración sobre mascotas» cambia según la respuesta (la aclaración se ve siempre).
+// Alojamiento: clmasc → clmasa · Experiencia: clevma → clevmn. Solo en las páginas con esos formularios.
+add_action( 'wp_footer', function () {
+	if ( is_admin() || ! is_user_logged_in() ) {
+		return;
+	}
+	?>
+<script>
+(function(){
+	var PARES = [['clmasc', 'clmasa'], ['clevma', 'clevmn']];
+	var EJ = { si: 'Ej: Perros con correa · Hasta 2 mascotas', no: 'Ej: Por el ganado · Perros de asistencia sí' };
+	PARES.forEach(function(p){
+		var radios = document.querySelectorAll('form.brxe-form [name^="form-field-' + p[0] + '"]');
+		var campo = document.querySelector('form.brxe-form [name="form-field-' + p[1] + '"]');
+		if (!radios.length || !campo) { return; }
+		var poner = function(){
+			var v = '';
+			[].forEach.call(radios, function(r){ if (r.checked) { v = r.value; } });
+			campo.placeholder = v === 'No' ? EJ.no : EJ.si;
+		};
+		[].forEach.call(radios, function(r){ r.addEventListener('change', poner); });
+		poner();
+	});
+})();
+</script>
+	<?php
+}, 40 );

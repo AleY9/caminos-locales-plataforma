@@ -764,6 +764,31 @@ add_action( 'wp_footer', function () {
 			[].forEach.call(ls, function(l){ l.setAttribute('data-cl-pswp', '1'); });
 			bricksPhotoswipeFn.run();
 		}).observe(pop, { childList: true, subtree: true });
+		// 1.6.6: descripción larga → unas 8 líneas y «Leer más». Solo si sobra texto (3 líneas o más).
+		// Se mide con la ventana visible (oculta mide 0); por eso se mira al cambiar el contenido y al abrir.
+		var recortar = function(){
+			[].forEach.call(pop.querySelectorAll('.cl-srv-ventana #brxe-pvdesc:not([data-cl-mas])'), function(d){
+				if (!d.offsetHeight) { return; }
+				d.setAttribute('data-cl-mas', '1');
+				var lh = parseFloat(getComputedStyle(d).lineHeight) || 26, max = Math.round(lh * 8);
+				if (d.scrollHeight <= max + lh * 3) { return; }
+				d.classList.add('cl-recorte');
+				d.style.setProperty('--cl-recorte', max + 'px');
+				var b = document.createElement('button');
+				b.type = 'button';
+				b.className = 'cl-leer-mas';
+				b.textContent = 'Leer más';
+				b.setAttribute('aria-expanded', 'false');
+				b.addEventListener('click', function(){
+					var ab = d.classList.toggle('cl-recorte--abierto');
+					b.textContent = ab ? 'Leer menos' : 'Leer más';
+					b.setAttribute('aria-expanded', ab ? 'true' : 'false');
+				});
+				d.parentNode.insertBefore(b, d.nextSibling);
+			});
+		};
+		new MutationObserver(function(){ setTimeout(recortar, 60); }).observe(pop, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+		document.addEventListener('bricks/popup/open', function(){ setTimeout(recortar, 120); });
 	}
 })();
 </script>
@@ -771,10 +796,14 @@ add_action( 'wp_footer', function () {
 .cl-srv-mapa iframe{display:block;width:100%!important;height:180px!important;border:0;border-radius:12px}
 .brx-popup:has(.cl-srv-ventana){z-index:100000!important}
 .pswp{z-index:100010!important}
+.cl-srv-ventana .cl-recorte:not(.cl-recorte--abierto){max-height:var(--cl-recorte);overflow:hidden;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+.cl-srv-ventana .cl-leer-mas{align-self:flex-start;background:none;border:0;padding:4px 0;margin-top:-6px;color:#1f4645;font-weight:600;font-size:var(--cl-texto-m);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .brx-popup:has(.cl-srv-ventana) .brx-popup-content{width:880px;max-width:calc(100vw - 32px);max-height:88vh;overflow-y:auto;padding:0;border-radius:18px;background:#fff}
 @media (max-width:767px){
 	.brx-popup:has(.cl-srv-ventana){align-items:flex-end!important;justify-content:flex-end!important;padding:0!important}
 	.brx-popup:has(.cl-srv-ventana) .brx-popup-content{width:100%;max-width:100%;max-height:82vh;border-radius:18px 18px 0 0}
+	/* 1.6.6: con la ventana abierta, el botón de cookies tapaba el WhatsApp de la barra fija del pie. */
+	body:has(.brx-popup:not(.hide) .cl-srv-ventana) .cky-btn-revisit-wrapper{display:none!important}
 }
 </style>
 	<?php
