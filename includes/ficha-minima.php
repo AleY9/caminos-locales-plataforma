@@ -54,8 +54,27 @@ function cl_meta_crudo( $id, $clave ) {
 }
 
 // ¿Este pedido es una página pública donde hay que ocultar?
+// 1.6.5: lo que Bricks arma por REST para el visitante (la ventana de servicio, bucles con «cargar más» o filtros)
+// también es una página pública: antes no se ocultaba y la ventana mostraba el botón del email oculto.
+function cl_contacto_es_rest_publico() {
+	if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) {
+		return false;
+	}
+	$ruta = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
+	if ( '' === $ruta && isset( $_SERVER['REQUEST_URI'] ) ) {
+		$ruta = (string) wp_unslash( $_SERVER['REQUEST_URI'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	}
+	return false !== strpos( $ruta, 'bricks/v1/' ) && ! current_user_can( 'edit_others_posts' );
+}
+
 function cl_contacto_filtrar() {
-	if ( ! empty( $GLOBALS['cl_contacto_sin_filtro'] ) || ! did_action( 'wp' ) ) {
+	if ( ! empty( $GLOBALS['cl_contacto_sin_filtro'] ) ) {
+		return false;
+	}
+	if ( cl_contacto_es_rest_publico() ) {
+		return true;
+	}
+	if ( ! did_action( 'wp' ) ) {
 		return false; // Antes de saber qué página es (o en ajax, cron, wp-admin): no se toca nada.
 	}
 	if ( is_admin() || wp_doing_cron() || wp_doing_ajax() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {

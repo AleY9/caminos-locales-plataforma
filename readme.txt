@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.4 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.5 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,14 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.5
+* Contacto oculto: lo que Bricks arma por REST para el visitante (bricks/v1/: la ventana de servicio,
+  «cargar más», filtros) respeta «¿Qué se muestra en la web?». Antes la ventana mostraba el botón
+  «Escribirle por email» (y los de redes o web) aunque el dato estuviera oculto.
+* Fotos de la ficha compacta: la imagen extra pasa a «Afiche o foto vertical (opcional)», con texto nuevo;
+  el consejo general dice «Horizontales (salvo el afiche)». Si suben una foto horizontal ahí, el panel
+  avisa y sugiere «Fotos de tu trabajo». La vista previa del panel la muestra entera.
+
 1.6.4
 * Mi panel: datos nuevos para Bricks. cl_pi('saludo') (saluda con el nombre de la cuenta, no del
   emprendimiento); cl_pi('faltan_links') («Te falta» con un enlace al paso de cada cosa,
