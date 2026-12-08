@@ -1863,8 +1863,12 @@ add_filter( 'bricks/code/echo_function_names', function ( $names ) {
 	return array_merge( (array) $names, array( 'cl_pi' ) );
 } );
 
-// [cl_panel_admin_emp] — selector de carga asistida (solo administradores). Es un formulario que
-// recarga la página con ?emp=ID: queda en código porque es lógica de acceso, no presentación.
+// [cl_panel_admin_emp] — recuadro de carga asistida (solo administradores). Queda entero en el plugin
+// (diseño incluido) porque es una herramienta interna: lo ve solo el administrador y la lógica está atada
+// a la ficha elegida (?emp=ID). Criterio: herramientas de admin completas en el plugin; lo que ven
+// emprendedores y visitantes, en Bricks.
+// 1.6.3: dos columnas en compu (≥992 px): «Ficha que estás viendo» y «Nueva ficha», alineadas con la grilla
+// de Mi panel; en celular, una columna con Nueva ficha al final. Estilos en clases (clp_panel_admin_css()).
 add_shortcode( 'cl_panel_admin_emp', function () {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return '';
@@ -1872,30 +1876,85 @@ add_shortcode( 'cl_panel_admin_emp', function () {
 	$id    = cl_panel_emp_id();
 	$todos = get_posts( array( 'post_type' => 'emprendimientos', 'post_status' => array( 'publish', 'draft', 'pending' ), 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
 	$est   = array( 'draft' => 'Borrador', 'pending' => 'En revisión' );
-	// 1.1.10: el bloque suma «+ Nueva ficha», «Invitar al dueño» y el procedimiento (includes/invitaciones.php).
-	$h     = '<div id="clp-admin" style="background:#fdf0d5;border:1px solid #e9d3a4;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">';
-	$h    .= '<form class="clp-admin" method="get" action="' . esc_url( get_permalink( CL_PANEL_PAGE_ID ) ) . '" style="display:flex;flex-direction:column;gap:8px">';
-	$h    .= '<label for="clp-emp" style="font-size:13px;font-weight:700;color:#6b4300">Carga asistida · estás como administrador</label>';
-	$h    .= '<select id="clp-emp" name="emp" onchange="this.form.submit()" style="height:44px;border:1px solid #c9a76a;border-radius:10px;padding:0 12px;font-size:16px;background:#fff"><option value="">Elegí un emprendimiento…</option>';
+
+	// Columna izquierda: la ficha elegida.
+	$izq  = '<div class="clp-adm-col clp-adm-ficha"><div class="clp-adm-sub">Ficha que estás viendo</div>';
+	$izq .= '<form class="clp-admin" method="get" action="' . esc_url( get_permalink( CL_PANEL_PAGE_ID ) ) . '">';
+	$izq .= '<label for="clp-emp" class="clp-adm-oculto">Elegí un emprendimiento</label>';
+	$izq .= '<select id="clp-emp" name="emp" class="clp-adm-campo" onchange="this.form.submit()"><option value="">Elegí un emprendimiento…</option>';
 	foreach ( $todos as $p ) {
-		$h .= '<option value="' . (int) $p->ID . '"' . selected( $id, $p->ID, false ) . '>' . esc_html( $p->post_title . ( isset( $est[ $p->post_status ] ) ? ' (' . $est[ $p->post_status ] . ')' : '' ) ) . '</option>';
+		$izq .= '<option value="' . (int) $p->ID . '"' . selected( $id, $p->ID, false ) . '>' . esc_html( $p->post_title . ( isset( $est[ $p->post_status ] ) ? ' (' . $est[ $p->post_status ] . ')' : '' ) ) . '</option>';
 	}
-	$h .= '</select></form>';
-	if ( function_exists( 'clp_panel_admin_extra' ) ) {
-		$h .= clp_panel_admin_extra( $id );
+	$izq .= '</select></form>';
+	if ( $id && function_exists( 'clp_panel_admin_dueno' ) ) {
+		$izq .= clp_panel_admin_dueno( $id );
 	}
 	if ( $id && function_exists( 'cl_fotos_redes_admin' ) ) { // 1.4.5
-		$h .= cl_fotos_redes_admin( $id );
+		$izq .= cl_fotos_redes_admin( $id );
 	}
 	if ( $id && function_exists( 'cl_origen_admin' ) ) { // 1.4.6
-		$h .= cl_origen_admin( $id );
+		$izq .= cl_origen_admin( $id );
 	}
 	if ( $id && function_exists( 'clp_borrar_emp_html' ) ) { // 1.4.6
-		$h .= clp_borrar_emp_html( $id );
+		$izq .= clp_borrar_emp_html( $id );
 	}
-	$h = ( function_exists( 'clp_borrar_emp_aviso' ) ? clp_borrar_emp_aviso() : '' ) . $h;
-	return $h . '</div>';
+	$izq .= '</div>';
+
+	// Columna derecha: nueva ficha y el procedimiento.
+	$der = function_exists( 'clp_panel_admin_nueva' ) ? '<div class="clp-adm-col clp-adm-nueva"><div class="clp-adm-sub">Nueva ficha</div>' . clp_panel_admin_nueva() . '</div>' : '';
+
+	$h  = clp_panel_admin_css();
+	$h .= function_exists( 'clp_borrar_emp_aviso' ) ? clp_borrar_emp_aviso() : '';
+	$h .= '<div id="clp-admin"><div class="clp-adm-tit">Carga asistida · estás como administrador</div>';
+	$h .= '<div class="clp-adm-cols">' . $izq . $der . '</div></div>';
+	return $h;
 } );
+
+// 1.6.3: estilos del recuadro de carga asistida (una sola vez por página).
+function clp_panel_admin_css() {
+	static $hecho = false;
+	if ( $hecho ) {
+		return '';
+	}
+	$hecho = true;
+	return '<style id="clp-admin-css">
+#clp-admin{background:#fdf0d5;border:1px solid #e9d3a4;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px;color:#3d4b49}
+#clp-admin .clp-adm-tit{font-size:13px;font-weight:700;color:#6b4300}
+#clp-admin .clp-adm-sub{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a6a2e}
+/* Columna derecha de 285 px: con el padding y el borde del recuadro (15 px) queda alineada con la columna de 300 px de Mi panel. */
+#clp-admin .clp-adm-cols{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px 48px;align-items:start}
+#clp-admin .clp-adm-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+#clp-admin .clp-adm-ficha{padding-top:12px}
+#clp-admin .clp-adm-nueva{background:#fff8e8;border-radius:10px;padding:12px}
+#clp-admin form{display:flex;flex-direction:column;gap:8px;margin:0}
+#clp-admin .clp-adm-campo{width:100%;box-sizing:border-box;height:44px;border:1px solid #c9a76a;border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+#clp-admin .clp-adm-campo--chico{height:40px;font-size:13px;padding:0 10px}
+#clp-admin .clp-adm-btn{min-height:44px;border-radius:10px;border:0;background:#1f4645;color:#fff;font-weight:700;font-size:15px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;align-self:flex-start}
+#clp-admin .clp-adm-nueva .clp-adm-btn{align-self:stretch}
+#clp-admin .clp-adm-btn--wa{background:#25803c}
+#clp-admin .clp-adm-btn--borrar{background:#8a2a1f;opacity:.45}
+#clp-admin .clp-adm-fila{border-top:1px solid #e9d3a4;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+#clp-admin .clp-adm-chico{font-size:14px}
+#clp-admin .clp-adm-aviso{font-weight:700;color:#6b4300}
+#clp-admin details{font-size:14px}
+#clp-admin summary{cursor:pointer;font-weight:700;color:#6b4300;min-height:36px;display:flex;align-items:center}
+#clp-admin details ol,#clp-admin details ul{margin:4px 0 6px 18px;padding:0;line-height:1.5}
+#clp-admin .clp-adm-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#clp-admin .clp-borrar{display:block;margin-top:6px}
+#clp-admin .clp-borrar summary{color:#8a2a1f}
+#clp-admin .clp-borrar-cuerpo{display:flex;flex-direction:column;gap:8px;padding:4px 0 6px}
+#clp-admin .clp-borrar-ojo{background:#fbe3df;border-radius:10px;padding:8px 10px;color:#8a2a1f}
+#clp-admin .clp-borrar label{font-weight:700}
+#clp-admin .clp-borrar label span{font-weight:400}
+#clp-admin .clp-borrar label .clp-adm-campo{display:block;margin-top:4px}
+.clp-adm-hecho{background:#e3ece9;color:#1f4645;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:10px}
+@media (max-width:991px){
+	#clp-admin .clp-adm-ficha{padding-top:0}
+	#clp-admin .clp-adm-cols{grid-template-columns:minmax(0,1fr)}
+	#clp-admin .clp-adm-nueva{background:none;border-top:1px solid #e9d3a4;border-radius:0;padding:10px 0 0}
+}
+</style>';
+}
 
 // 1.1.1: en el celular, la tira de pasos («Accesos a los pasos», Bricks #brxe-clpasn) arranca mostrando el paso actual.
 add_action( 'wp_footer', function () {

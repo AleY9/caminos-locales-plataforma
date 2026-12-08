@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.2 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.3 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,14 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.3
+* Mi panel, recuadro de carga asistida (solo admin): dos columnas en compu (≥992 px), «Ficha que estás
+  viendo» (selector, dueño/invitación, fotos en redes, cómo nos conoció, borrar al final) y «Nueva ficha»
+  (campo, botón y procedimiento), alineadas con la grilla nueva de Mi panel. En celular, una columna con
+  Nueva ficha al final. Los estilos pasan de estar en línea a clases (clp_panel_admin_css()).
+* Criterio: las herramientas internas de admin van completas en el plugin (diseño incluido); lo que ven
+  emprendedores y visitantes, en Bricks.
+
 1.6.2
 * Mascotas: se suman los dos cambios de la 1.6.0 que habían quedado afuera de main (texto del hero
   {echo:cl_mascotas_corto} y término «Mascotas» de «Especial para», que pone y saca el sistema, con el orden

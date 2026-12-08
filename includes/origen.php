@@ -165,5 +165,5 @@ function cl_origen_admin( $emp_id ) {
 	if ( ! $partes ) {
 		return '';
 	}
-	return '<div style="border-top:1px solid #e9d3a4;padding-top:10px;font-size:15px;color:#3d4b49"><strong>Cómo nos conoció:</strong> ' . implode( '; ', $partes ) . '.</div>';
+	return '<div class="clp-adm-fila"><div><strong>Cómo nos conoció:</strong> ' . implode( '; ', $partes ) . '.</div></div>';
 }
