@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.6 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.7 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,9 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.7
+* Ventana «Cómo visitar el campo»: al volver a abrirla empieza arriba (antes quedaba donde se había dejado).
+
 1.6.6
 * Ventana de servicio: si la descripción es larga, se muestran unas 8 líneas con «Leer más / Leer menos»
   (solo cuando sobran 3 líneas o más). En el celular se esconde el botón de cookies mientras la ventana

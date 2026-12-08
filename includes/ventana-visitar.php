@@ -49,6 +49,8 @@ add_action( 'wp_footer', function () {
 		if (String(e.detail && e.detail.popupId) !== String(POP)) { return; }
 		history.pushState({ clVentana: POP }, '');
 		conHistorial = true;
+		// 1.6.7: la ventana se desplaza en un bloque interno; al volver a abrirla quedaba donde se dejó.
+		[].forEach.call(el.querySelectorAll('*'), function(n){ if (n.scrollTop) { n.scrollTop = 0; } });
 	});
 	document.addEventListener('bricks/popup/close', function(e){
 		if (String(e.detail && e.detail.popupId) !== String(POP)) { return; }
