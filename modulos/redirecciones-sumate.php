@@ -15,7 +15,7 @@ add_action( 'template_redirect', function () {
 		'planes-de-suscripcion-2025' => 28429, // Sumate
 		'planes'                     => 28429, // Sumate
 		'registro'                   => 28427, // Pedí sumarte
-		'propuesta'                  => 29158, // 1.5.4: Propuesta (2056, en borrador) → Quiénes somos
+		'propuesta'                  => 'quienes-somos', // 1.5.4: Propuesta (2056, en borrador) → Quiénes somos. 1.6.8: por dirección (en el staging tiene otro ID)
 		'experiencias'               => 10272, // 1.5.7: /experiencias/ → listado de Experiencias (/agenda/), hasta el cambio de direcciones
 	);
 	$ruta = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH ), '/' );
@@ -23,7 +23,11 @@ add_action( 'template_redirect', function () {
 		return;
 	}
 	$id = $destinos[ $ruta ];
-	if ( 'publish' !== get_post_status( $id ) ) {
+	if ( is_string( $id ) ) {
+		$pagina = get_page_by_path( $id );
+		$id     = $pagina ? (int) $pagina->ID : 0;
+	}
+	if ( ! $id || 'publish' !== get_post_status( $id ) ) {
 		return;
 	}
 	wp_safe_redirect( get_permalink( $id ), 301 );

@@ -157,6 +157,8 @@ add_action( 'wp_footer', function () {
 <script>
 (function(){
 	var T = <?php echo wp_json_encode( $tipo ); ?>, HAY_LUGAR = <?php echo $mapa ? 'true' : 'false'; ?>;
+	// 1.6.8: ¿los cambios de nombre y email pasan por revisión? (hoy no: cl_sin_revision()).
+	var REVI = <?php echo ( function_exists( 'cl_sin_revision' ) && cl_sin_revision() ) ? 'false' : 'true'; ?>;
 	var form = [].filter.call(document.querySelectorAll('form.brxe-form'), function(x){ return x.querySelector('[name="form-field-clpaso"]'); })[0];
 	if (!form) { return; }
 	var paso = (form.querySelector('[name="form-field-clpaso"]') || {}).value;
@@ -216,10 +218,17 @@ add_action( 'wp_footer', function () {
 	if (paso === 'contacto') {
 		// Qué datos se muestran (web y directorio de la red): plegado, porque por defecto se muestra todo.
 		plegar(['clcvis', 'clhcvi'], 'Qué datos se muestran en la web', '(todos, salvo que desmarques)', '', false);
+		// Email (1.6.8): el aviso de revisión solo si la revisión está prendida.
+		var hm = g('clhmai'), p = hm && hm.querySelector('p');
 		if (T !== 'completa') {
-			// Email: la ficha simple no tiene formulario de consultas.
-			var hm = g('clhmai'), p = hm && hm.querySelector('p');
-			if (p) { p.textContent = 'Si tu ficha ya está publicada, un cambio de email lo revisa Caminos Locales antes.'; }
+			// La ficha simple no tiene formulario de consultas.
+			if (REVI) {
+				if (p) { p.textContent = 'Si tu ficha ya está publicada, un cambio de email lo revisa Caminos Locales antes.'; }
+			} else if (hm) {
+				hm.style.display = 'none';
+			}
+		} else if (p && !REVI) {
+			p.textContent = 'A este email llegan las consultas del formulario de tu ficha.';
 		}
 		if (T === 'servicio') {
 			// «¿Dónde aparece tu servicio?» arriba: es lo primero que decide un prestador.

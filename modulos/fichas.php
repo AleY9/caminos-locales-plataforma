@@ -248,8 +248,22 @@ function cl_tel_digitos( $post_id = 0 ) {
 	return ( strlen( $tel ) >= 10 && strlen( $tel ) <= 15 ) ? $tel : '';
 }
 
+// 1.6.8: el botón de WhatsApp solo con celular. Un fijo uruguayo (598 + 8 cifras que no empiezan con 9)
+// queda como teléfono. Los números de otros países se dejan: no hay forma segura de saber si son celular.
+function cl_tel_es_celular( $digitos ) {
+	$d = preg_replace( '/\D+/', '', (string) $digitos );
+	if ( '' === $d ) {
+		return false;
+	}
+	if ( 0 === strpos( $d, '598' ) ) {
+		return 11 === strlen( $d ) && '9' === $d[3];
+	}
+	return true;
+}
+
 function cl_tel_wa( $post_id = 0 ) {
-	return cl_tel_digitos( $post_id );
+	$tel = cl_tel_digitos( $post_id );
+	return cl_tel_es_celular( $tel ) ? $tel : '';
 }
 
 function cl_tel_mostrar( $post_id = 0 ) {

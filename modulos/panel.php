@@ -292,7 +292,7 @@ add_action( 'wp_footer', function () {
 		det.appendChild(sum); gt.parentNode.insertBefore(det, gt);
 		// 1.3.3: hasta 5, con un aviso que no bloquea.
 		var ayu = document.createElement('p'); ayu.className = 'clp-mas-ayu';
-		ayu.textContent = 'Elegí los que más te identifican, hasta 5. Pensalos en sentido amplio: una comida que cuenta el cuidado del monte también es educación ambiental.';
+		ayu.textContent = 'Elegí los que más te identifican, hasta 5. Pensalos en sentido amplio: una comida que cuenta el cuidado del monte también es educación ambiental. Los vamos a usar para que te encuentren por tema.';
 		det.appendChild(ayu); det.appendChild(gt);
 		var aviso = document.createElement('p'); aviso.className = 'clp-mas-aviso'; aviso.setAttribute('role', 'status');
 		det.appendChild(aviso);
