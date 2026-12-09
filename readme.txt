@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.7 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.8 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,19 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.8
+* Panel, Contacto: el aviso «el cambio de email lo revisa Caminos Locales» solo aparece si la revisión está
+  prendida (hoy no: los cambios se publican al momento). En la ficha completa queda «A este email llegan las
+  consultas del formulario de tu ficha»; en la simple, sin aviso.
+* Aviso al email anterior: si un emprendedor cambia el email de una ficha publicada, al email que había le
+  llega un correo («Cambió el email de tu ficha. Si no fuiste vos, escribinos»). No se manda si el cambio lo
+  hace un administrador.
+* WhatsApp solo con celular: con un fijo uruguayo (598 + 8 cifras que no empiezan con 9) no se arma el botón
+  de WhatsApp (fichas, experiencias y ventana de servicio); el número se sigue mostrando como teléfono.
+* Mensaje de invitación por WhatsApp: suma «Después entrás con tu email y contraseña en caminoslocales.com/acceso/».
+* «Temas que te identifican»: la ayuda dice para qué sirven («Los vamos a usar para que te encuentren por tema»).
+* Redirección de /propuesta/: busca Quiénes somos por su dirección y no por el ID (en el staging tiene otro).
+
 1.6.7
 * Ventana «Cómo visitar el campo»: al volver a abrirla empieza arriba (antes quedaba donde se había dejado).
 

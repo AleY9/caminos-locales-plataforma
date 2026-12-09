@@ -350,6 +350,10 @@ function cl_srv_wa( $id = 0 ) {
 	} elseif ( 8 === strlen( $d ) && '9' === $d[0] ) {
 		$d = '598' . $d;
 	}
+	// 1.6.8: con un fijo no hay botón de WhatsApp.
+	if ( function_exists( 'cl_tel_es_celular' ) && ! cl_tel_es_celular( $d ) ) {
+		return '';
+	}
 	return 'https://wa.me/' . $d;
 }
 
