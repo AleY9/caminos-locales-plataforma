@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.8 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.9 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,15 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.9
+* Productores sin local: en el paso «Qué ofrecés», con el rubro Productos locales aparece la pregunta
+  opcional «¿Dónde se consiguen tus productos?» (campo ACF donde_conseguir, textarea de hasta 500 caracteres,
+  un lugar por línea). Campo de Bricks cldcon y ayuda clhdco en el formulario hdwoie; se ven solo con
+  Productos locales marcado. La ficha completa y la ventana de servicio lo muestran con la nota «Caminos
+  Locales no vende ni intermedia en la venta» (Bricks, con condición de rubro).
+  Antes de publicar este release en producción: crear el campo ACF (clave field_cl_donde_conseguir) y los
+  elementos de Bricks (ver PR).
+
 1.6.8
 * Panel, Contacto: el aviso «el cambio de email lo revisa Caminos Locales» solo aparece si la revisión está
   prendida (hoy no: los cambios se publican al momento). En la ficha completa queda «A este email llegan las
