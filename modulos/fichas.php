@@ -258,7 +258,13 @@ function cl_tel_es_celular( $digitos ) {
 	if ( 0 === strpos( $d, '598' ) ) {
 		return 11 === strlen( $d ) && '9' === $d[3];
 	}
-	return true;
+	if ( 9 === strlen( $d ) && '0' === $d[0] ) { // 099 123 456 (celular) · 042 123 456 (fijo viejo)
+		return '9' === $d[1];
+	}
+	if ( 8 === strlen( $d ) ) {                  // 99 123 456 (celular) · 4444 5555 (fijo)
+		return '9' === $d[0];
+	}
+	return true; // otro país
 }
 
 function cl_tel_wa( $post_id = 0 ) {

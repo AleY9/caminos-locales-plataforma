@@ -10,6 +10,11 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+// Email público de la plataforma (el que ven los emprendedores). admin_email es el personal de Ale.
+if ( ! defined( 'CLP_EMAIL_PUBLICO' ) ) {
+	define( 'CLP_EMAIL_PUBLICO', 'info@caminoslocales.com' );
+}
+
 add_filter( 'update_post_metadata', function ( $check, $post_id, $meta_key, $meta_value ) {
 	if ( 'email-emp' !== $meta_key || 'emprendimientos' !== get_post_type( $post_id ) ) {
 		return $check;
@@ -30,7 +35,7 @@ add_filter( 'update_post_metadata', function ( $check, $post_id, $meta_key, $met
 	$avisados[ $post_id ] = true;
 
 	$nombre   = get_the_title( $post_id );
-	$contacto = get_option( 'admin_email' );
+	$contacto = CLP_EMAIL_PUBLICO;
 	$oculto   = preg_replace( '/^(.{2}).*(@.*)$/', '$1…$2', $nuevo ); // no se muestra entero el email nuevo
 	$cuerpo   = '<p>Hola:</p>'
 		. '<p>Cambió el email de <strong>' . esc_html( $nombre ) . '</strong> en Caminos Locales. Desde ahora, las consultas del formulario de la ficha llegan a <strong>' . esc_html( $oculto ) . '</strong>.</p>'
