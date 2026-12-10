@@ -273,7 +273,7 @@ add_action( 'wp_footer', function () {
 		var el = form.querySelector('[name="form-field-' + id + '"], [name="form-field-' + id + '[]"], [data-cl="' + id + '"]');
 		return el && el.closest('.form-group');
 	}
-	var porRubro = { alojamiento: ['clbral', 'clhalo'], actividades: ['clcats', 'clhact', 'clacts', 'clequi'] };
+	var porRubro = { alojamiento: ['clbral', 'clhalo'], actividades: ['clcats', 'clhact', 'clacts', 'clequi'], productos: ['clhdco', 'cldcon'] }; // 1.6.9: productos
 	function mostrar(){
 		var sel = [].filter.call(cajas, function(c){ return c.checked; }).map(function(c){ return c.value; });
 		Object.keys(porRubro).forEach(function(k){
@@ -345,6 +345,7 @@ function cl_panel_rubros_js() {
 	return array(
 		'alojamiento' => cl_panel_rubro_id( 'alojamiento' ),
 		'actividades' => cl_panel_rubro_id( 'actividades-y-experiencias' ),
+		'productos'   => cl_panel_rubro_id( 'productos-locales' ), // 1.6.9
 		'desc'        => $desc,
 		'grupos'      => $grupos,
 	);
@@ -577,6 +578,7 @@ function cl_panel_campos_permitidos() {
 		'etiquetas'                     => array( 'tipo' => 'tax', 'tax' => 'post_tag' ),
 		'equipamiento' => array( 'tipo' => 'tax', 'tax' => 'equipamiento' ),
 		'actividades_descripcion'       => array( 'tipo' => 'html', 'max' => 1500 ),
+		'donde_conseguir'               => array( 'tipo' => 'textarea', 'max' => 500 ), // 1.6.9: solo con Productos locales
 		'ofrece_alojamiento'            => array( 'tipo' => 'opcion', 'opciones' => array( 'Sí', 'No' ) ),
 		'breve_descripcion_alojamiento' => array( 'tipo' => 'textarea', 'max' => 600 ),
 		'publica_eventos'               => array( 'tipo' => 'opcion', 'opciones' => array( 'Sí', 'No' ) ),
@@ -642,6 +644,7 @@ function cl_panel_pasos() {
 			'cltags' => 'etiquetas',
 			'clequi' => 'equipamiento',
 			'clacts' => 'actividades_descripcion',
+			'cldcon' => 'donde_conseguir', // 1.6.9
 			'clofal' => 'ofrece_alojamiento',
 			'clbral' => 'breve_descripcion_alojamiento',
 			'clpuev' => 'publica_eventos',
