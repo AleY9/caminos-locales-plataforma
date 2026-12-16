@@ -485,7 +485,7 @@ add_action( 'bricks/form/custom_action', function ( $form ) {
 		if ( 'titulo' === $campo ) {
 			$post_upd['post_title'] = $valor;
 		} elseif ( 'contenido' === $campo ) {
-			$post_upd['post_content'] = cl_panel_texto_a_bloques( $valor );
+			$post_upd['post_content'] = cl_panel_texto_a_bloques( $valor, get_post_field( 'post_content', $aloj ) ); // 1.6.10: conserva los enlaces.
 		} else {
 			cl_aloj_escribir( $campo, $valor, $aloj );
 		}
