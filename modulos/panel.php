@@ -130,18 +130,79 @@ function cl_panel_contenido_a_texto( $html ) {
 }
 
 // Texto plano → párrafos en bloques de WordPress.
-function cl_panel_texto_a_bloques( $texto ) {
-	$parrafos = preg_split( "/\n\s*\n/", str_replace( "\r", '', (string) $texto ) );
+// 1.6.10: con el contenido anterior, conserva los enlaces que ya tenía y cuyo texto sigue estando.
+function cl_panel_texto_a_bloques( $texto, $html_anterior = '' ) {
+	$texto = str_replace( array( "\r", "\x02", "\x03" ), '', (string) $texto );
+	list( $texto, $enlaces ) = cl_panel_marcar_enlaces( $texto, (string) $html_anterior );
+	$parrafos = preg_split( "/\n\s*\n/", $texto );
 	$out = array();
 	foreach ( $parrafos as $p ) {
 		$p = trim( $p );
 		if ( '' === $p ) {
 			continue;
 		}
-		$p     = nl2br( esc_html( $p ), false );
+		$p     = strtr( nl2br( esc_html( $p ), false ), $enlaces );
 		$out[] = "<!-- wp:paragraph -->\n<p>{$p}</p>\n<!-- /wp:paragraph -->";
 	}
 	return implode( "\n\n", $out );
+}
+
+// 1.6.10: busca en el texto nuevo los enlaces del contenido anterior y pone una marca en su lugar.
+// Solo repone enlaces que ya estaban guardados: desde el panel no se pueden agregar enlaces nuevos.
+// Si el texto del enlace aparece más de una vez, usa el que tiene al lado las mismas palabras que antes;
+// si no se puede saber cuál es, no pone el enlace. Devuelve array( texto, array( marca => enlace ) ).
+function cl_panel_marcar_enlaces( $texto, $html ) {
+	$guardados = array();
+	if ( false === stripos( $html, '<a ' ) ) {
+		return array( $texto, $guardados );
+	}
+	$html = str_replace( array( "\r", "\x02", "\x03" ), '', $html );
+	$links = array();
+	$marcado = preg_replace_callback( '#<a\s[^>]*>.*?</a>#is', function ( $m ) use ( &$links ) {
+		$txt = cl_panel_contenido_a_texto( $m[0] );
+		if ( '' === $txt ) {
+			return $m[0];
+		}
+		$links[] = array( 'html' => wp_kses_post( $m[0] ), 'texto' => $txt );
+		return "\x02" . ( count( $links ) - 1 ) . "\x03";
+	}, $html );
+	$viejo = cl_panel_contenido_a_texto( (string) $marcado );
+	$plano = function ( $t ) use ( $links ) {
+		return preg_replace_callback( "/\x02(\d+)\x03/", function ( $m ) use ( $links ) {
+			return $links[ (int) $m[1] ]['texto'];
+		}, $t );
+	};
+
+	foreach ( $links as $i => $l ) {
+		$marca  = "\x02{$i}\x03";
+		$partes = explode( $marca, $viejo, 2 );
+		if ( 2 !== count( $partes ) ) {
+			continue;
+		}
+		$antes   = mb_substr( $plano( $partes[0] ), -12 );
+		$despues = mb_substr( $plano( $partes[1] ), 0, 12 );
+		$re      = '/(?<![\p{L}\p{N}\x02])' . preg_quote( $l['texto'], '/' ) . '(?![\p{L}\p{N}\x03])/u';
+		if ( ! preg_match_all( $re, $texto, $m, PREG_OFFSET_CAPTURE ) ) {
+			continue; // Se sacó o se cambió el texto del enlace.
+		}
+		$mejor = -1;
+		$pos   = 0;
+		foreach ( $m[0] as $c ) {
+			$a = mb_substr( $plano( substr( $texto, 0, $c[1] ) ), -12 );
+			$d = mb_substr( $plano( substr( $texto, $c[1] + strlen( $c[0] ) ) ), 0, 12 );
+			$puntos = ( $a === $antes ? 1 : 0 ) + ( $d === $despues ? 1 : 0 );
+			if ( $puntos > $mejor ) {
+				$mejor = $puntos;
+				$pos   = $c[1];
+			}
+		}
+		if ( 0 === $mejor && count( $m[0] ) > 1 ) {
+			continue;
+		}
+		$texto = substr_replace( $texto, $marca, $pos, strlen( $l['texto'] ) );
+		$guardados[ $marca ] = $l['html'];
+	}
+	return array( $texto, $guardados );
 }
 
 
@@ -986,7 +1047,7 @@ add_action( 'bricks/form/custom_action', function ( $form ) {
 			$post_upd['post_title'] = $valor;
 			unset( $pendientes['titulo'] );
 		} elseif ( 'contenido' === $campo ) {
-			$post_upd['post_content'] = cl_panel_texto_a_bloques( $valor );
+			$post_upd['post_content'] = cl_panel_texto_a_bloques( $valor, get_post_field( 'post_content', $emp_id ) ); // 1.6.10: conserva los enlaces.
 		} else {
 			cl_panel_escribir( $campo, $valor, $emp_id );
 		}

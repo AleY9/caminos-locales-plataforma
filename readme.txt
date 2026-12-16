@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.9 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.10 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,10 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.10
+* Panel: al guardar una descripción (emprendimiento, alojamiento o experiencia) se conservan los enlaces que
+  ya tenía, si su texto sigue estando. Antes se perdían. Desde el panel no se agregan enlaces nuevos.
+
 1.6.9
 * Productores sin local: en el paso «Qué ofrecés», con el rubro Productos locales aparece la pregunta
   opcional «¿Dónde se consiguen tus productos?» (campo ACF donde_conseguir, textarea de hasta 500 caracteres,

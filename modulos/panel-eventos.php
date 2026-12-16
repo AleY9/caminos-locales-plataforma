@@ -652,7 +652,7 @@ add_action( 'bricks/form/custom_action', function ( $form ) {
 		$upd['post_title'] = mb_substr( $titulo, 0, 100 );
 	}
 	if ( cl_panel_contenido_a_texto( get_post_field( 'post_content', $ev ) ) !== $desc ) {
-		$upd['post_content'] = cl_panel_texto_a_bloques( $desc );
+		$upd['post_content'] = cl_panel_texto_a_bloques( $desc, get_post_field( 'post_content', $ev ) ); // 1.6.10: conserva los enlaces.
 	}
 	if ( count( $upd ) > 1 ) {
 		wp_update_post( wp_slash( $upd ) );
