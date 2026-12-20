@@ -777,7 +777,8 @@ function cl_ev_afiche( $id ) {
 
 // Imagen para tarjetas: array( id, es_afiche ). Foto principal; si no hay, el afiche.
 function cl_ev_img_tarjeta( $id ) {
-	$t = (int) get_post_thumbnail_id( $id );
+	// 1.6.11: si la foto principal es vertical, la tarjeta usa una horizontal de la galería (includes/fotos-tarjeta.php).
+	$t = function_exists( 'cl_foto_tarjeta_id' ) ? (int) cl_foto_tarjeta_id( $id ) : (int) get_post_thumbnail_id( $id );
 	if ( $t ) {
 		return array( $t, false );
 	}

@@ -51,7 +51,8 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   (lado mayor menor a 1200 px). Textos de ayuda de la foto principal más cortos (includes/guia-fotos.php).
 * Tarjetas: si la foto principal es vertical, la tarjeta usa la primera foto horizontal de la galería de la
   ficha (o la primera casi cuadrada). La ficha sigue con la foto principal. Solo en bucles de Bricks y en
-  «Entradas relacionadas»; no en servicios (includes/fotos-tarjeta.php). Sin cambios en Bricks.
+  «Entradas relacionadas»; no en servicios (includes/fotos-tarjeta.php). Sin cambios en Bricks. También las
+  tarjetas de experiencias que arma el código (próximas experiencias del emprendimiento y «Ver cómo queda»).
 
 1.6.10
 * Panel: al guardar una descripción (emprendimiento, alojamiento o experiencia) se conservan los enlaces que
