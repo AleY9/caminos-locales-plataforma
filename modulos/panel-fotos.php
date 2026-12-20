@@ -330,7 +330,7 @@ add_shortcode( 'cl_panel_fotos', function () {
 </div>
 	<?php else : ?>
 	<div class="clf-sec">
-		<?php echo $tarjeta( 'principal', 'Foto principal', 'La portada de tu ficha y de la tarjeta del listado. Sacala con el celular acostado (horizontal), con luz de día. Que se vea el lugar entero y un poco de lo que lo rodea. No dejes lo importante pegado a los bordes: en el celular la foto se recorta un poco.', true ); // phpcs:ignore ?>
+		<?php echo $tarjeta( 'principal', 'Foto principal', 'La portada de tu ficha y de tu tarjeta en los listados. Con luz de día, que se vea el lugar entero y un poco de lo que lo rodea.', true ); // phpcs:ignore ?>
 	</div>
 
 	<div class="clf-sec">
