@@ -1,19 +1,24 @@
-# Arma caminos-locales-plataforma.zip (con la carpeta caminos-locales-plataforma/) y lo adjunta a la release.
-# Ese zip es el que descargan los sitios al actualizar.
-# Arranca de dos formas (20/12/2026):
-# - al subir una etiqueta vX.Y.Z (así publica Claude, que no puede crear releases): crea la release y adjunta el zip;
-# - al publicar una release a mano en GitHub: adjunta el zip.
-# Si pasan las dos cosas, la segunda vez solo reemplaza el zip (--clobber).
+# Publica el plugin: arma caminos-locales-plataforma.zip (con la carpeta caminos-locales-plataforma/), crea la release
+# si hace falta y le adjunta el zip. Ese zip es el que descargan los sitios al actualizar.
+#
+# Arranca de tres formas (20/12/2026):
+# - al entrar a main una versión nueva (CLP_VERSION sin release todavía): así publica Claude, que une el PR solo
+#   después de preguntarle a Ale «¿lo publico en los sitios o lo querés ver antes en el staging?» (claude/publicar-plugin.md).
+#   Si la versión de main ya tiene release (un cambio sin subir la versión), no hace nada;
+# - al subir a mano una etiqueta vX.Y.Z;
+# - al publicar a mano una release en GitHub.
+# Si se juntan dos, la segunda vez solo reemplaza el zip (--clobber).
 name: Zip de la release
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
   release:
     types: [published]
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: publicar-plugin
   cancel-in-progress: false
 
 permissions:
@@ -25,35 +30,52 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Revisar que la versión del plugin coincida con la etiqueta
+      - name: Qué versión se publica
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
           CABECERA=$(grep -m1 -E '^\s*\*\s*Version:' caminos-locales-plataforma.php | sed -E 's/.*Version:\s*//; s/\s*$//')
           CONSTANTE=$(grep -m1 "CLP_VERSION'," caminos-locales-plataforma.php | sed -E "s/.*'CLP_VERSION',\s*'([^']+)'.*/\1/")
-          echo "Etiqueta: $TAG · Cabecera: $CABECERA · CLP_VERSION: $CONSTANTE"
-          if [ "$TAG" != "$CABECERA" ] || [ "$TAG" != "$CONSTANTE" ]; then
-            echo "::error::La etiqueta ($TAG) no coincide con Version ($CABECERA) o CLP_VERSION ($CONSTANTE) en caminos-locales-plataforma.php"
+          README=$(grep -m1 -E '^Versión:' readme.txt | sed -E 's/^Versión:\s*([0-9.]+).*/\1/')
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="v$CONSTANTE"; fi
+          echo "Etiqueta: $TAG · Cabecera: $CABECERA · CLP_VERSION: $CONSTANTE · readme: $README"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ] && gh release view "$TAG" >/dev/null 2>&1; then
+            echo "La $TAG ya está publicada: nada que hacer."
+            echo "seguir=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${TAG#v}" != "$CABECERA" ] || [ "${TAG#v}" != "$CONSTANTE" ] || [ "${TAG#v}" != "$README" ]; then
+            echo "::error::La versión ($TAG) no coincide con Version ($CABECERA), CLP_VERSION ($CONSTANTE) o readme.txt ($README)"
             exit 1
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "seguir=si" >> "$GITHUB_OUTPUT"
 
       - name: Armar el zip
+        if: steps.v.outputs.seguir == 'si'
         run: |
           mkdir -p build/caminos-locales-plataforma
           rsync -a --exclude '.git' --exclude '.github' --exclude 'build' --exclude 'README.md' ./ build/caminos-locales-plataforma/
           cd build && zip -rq caminos-locales-plataforma.zip caminos-locales-plataforma
 
-      - name: Crear la release si no existe (etiqueta subida sin release)
+      - name: Crear la release si no existe
+        if: steps.v.outputs.seguir == 'si'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME" || true
-            MSG=$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")
-            [ -z "$MSG" ] && MSG="Versión ${GITHUB_REF_NAME#v}. Cambios en readme.txt."
-            gh release create "$GITHUB_REF_NAME" --title "${GITHUB_REF_NAME#v}" --notes "$MSG" --verify-tag
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            V="${TAG#v}"
+            # Notas: el bloque de esta versión en readme.txt («== Cambios ==»), hasta la primera línea vacía.
+            awk -v v="$V" '$0==v{f=1;next} f&&/^$/{exit} f' readme.txt > notas.md
+            [ -s notas.md ] || echo "Versión $V. Cambios en readme.txt." > notas.md
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$V" --notes-file notas.md
           fi
 
       - name: Adjuntar el zip a la release
+        if: steps.v.outputs.seguir == 'si'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" build/caminos-locales-plataforma.zip --clobber
+          TAG: ${{ steps.v.outputs.tag }}
+        run: gh release upload "$TAG" build/caminos-locales-plataforma.zip --clobber
