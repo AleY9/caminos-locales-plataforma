@@ -7,6 +7,8 @@
  * - Zona segura: lo importante en el centro, con aire alrededor (los bordes se cortan).
  * - «Así se ve»: la foto con el mismo recorte que en la web (tarjeta 5:4, «Más alojamientos» 1:1,
  *   arriba de la ficha 16:9; si es vertical, entera sobre fondo difuminado, como el hero).
+ * - 1.6.12: en las galerías (El lugar, Actividades, Más fotos, Fotos de tu trabajo), al lado del título, una píldora
+ *   «✓ Las tres sirven · al tocarlas se ven enteras» (las miniaturas se recortan, el visor las muestra enteras).
  * - Avisos al subir: foto vertical (y la foto horizontal de la galería que va a usar la tarjeta, includes/fotos-tarjeta.php)
  *   y foto chica (lado mayor menor a 1200 px; 600 en la ficha compacta).
  *
@@ -84,6 +86,10 @@ function cl_guia_fotos_recursos() {
 .clg-pl{font-size:12px;color:#5b6a68}
 .clg-aviso{background:#fff6dc;color:#5c4a12;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.4}
 .clg-aviso[hidden]{display:none}
+.clg-fila{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.clg-mini{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#2f5a29;background:#eef4ea;border-radius:999px;padding:3px 10px 3px 8px}
+.clg-mini i{display:inline-block;border:1.5px solid #5b8a4e;border-radius:2px;background:#fff}
+.clg-mini span{font-weight:400;color:#3d4b49}
 </style>
 <script>
 (function(){
@@ -109,10 +115,21 @@ function previas(tipo){
 	if(tipo!=='servicio')p.push(['Tu ficha en la compu',144,81,'h']);
 	return p.map(function(x){return '<div class="clg-p"><div class="clg-pi" data-p="'+x[3]+'" style="width:'+x[1]+'px;height:'+x[2]+'px"></div><span class="clg-pl">'+x[0]+'</span></div>';}).join('');
 }
+// Galerías (El lugar, Actividades, Más fotos, Fotos de tu trabajo): sirven los tres formatos.
+function galerias(raiz,tipo){
+	raiz.querySelectorAll('.clf-sec').forEach(function(sec){
+		var h=sec.querySelector(':scope > .clf-h');
+		if(!h||sec.querySelector('.clg-mini')||!sec.querySelector('.clf-grilla .clf-slot[data-slot^="pres"],.clf-grilla .clf-slot[data-slot^="act"],.clf-grilla .clf-slot[data-slot^="g"]'))return;
+		var fila=document.createElement('div');fila.className='clg-fila';h.parentNode.insertBefore(fila,h);fila.appendChild(h);
+		var extra=tipo==='servicio'?'':' <span>· al tocarlas se ven enteras</span>';
+		fila.insertAdjacentHTML('beforeend','<span class="clg-mini" title="Horizontal, cuadrada o vertical: las tres sirven. En la ficha se ven recortadas en la grilla y enteras al tocarlas."><i style="width:16px;height:12px"></i><i style="width:12px;height:12px"></i><i style="width:9px;height:14px"></i>✓ Las tres sirven'+extra+'</span>');
+	});
+}
 function iniciar(){document.querySelectorAll('script.clg-datos').forEach(function(sd){
 	var d;try{d=JSON.parse(sd.textContent);}catch(e){return;}
 	var raiz=sd.previousElementSibling;while(raiz&&!(raiz.classList&&raiz.classList.contains('clf')))raiz=raiz.previousElementSibling;
 	if(!raiz||raiz.dataset.clg)return;raiz.dataset.clg='1';
+	galerias(raiz,d.tipo);
 	var slot=raiz.querySelector('.clf-slot[data-slot="principal"]');if(!slot||slot.querySelector('.clg'))return;
 	var lbl=slot.querySelector('.clf-ayuda')||slot.querySelector('.clf-lbl');
 	lbl.insertAdjacentHTML('afterend',guia(d.tipo));
