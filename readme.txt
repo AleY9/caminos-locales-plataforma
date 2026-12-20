@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.14 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.15 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,10 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.15
+* Panel, «Ver cómo queda»: los botones de enlace (.clv-link, p. ej. «Revisar y publicar en wp-admin (solo admin)»)
+  con relleno y texto centrado; en el celular el texto ya no queda pegado al borde.
+
 1.6.14
 * Panel, fotos: en el celular la píldora de las galerías va en dos líneas parejas («✓ Los tres formatos sirven» y
   «al tocarlas se ven enteras»). Aviso de foto vertical o chica más visible: borde y amarillo de los avisos del

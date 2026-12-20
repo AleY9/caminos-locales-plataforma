@@ -1096,7 +1096,7 @@ add_shortcode( 'cl_panel_aloj_vista', function () {
 .clv-body{padding:16px;display:flex;flex-direction:column;gap:6px}
 .clv-lugar{font-size:13px;font-weight:700;color:#9a6055;text-transform:uppercase;letter-spacing:.3px}
 .clv-tit{font-family:Montserrat,sans-serif;font-weight:700;font-size:20px;color:#1f4645;margin:0}
-.clv-link{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid #1f4645;color:#1f4645;font-weight:700;text-decoration:none;background:#fff}
+.clv-link{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;text-align:center;line-height:1.3;border-radius:12px;border:1px solid #1f4645;color:#1f4645;font-weight:700;text-decoration:none;background:#fff}
 .clv-box{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
 .clv-h{font-family:Montserrat,sans-serif;font-weight:700;font-size:17px;color:#1f4645;margin:0 0 6px}
 .clv-row{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
