@@ -106,13 +106,13 @@ function previas(tipo){
 	var p=[['Tarjeta',96,77,'t']];
 	if(tipo==='servicio')p=[['Tarjeta',80,80,'t']];
 	if(tipo==='alojamiento')p.push(['Más alojamientos',72,72,'c']);
-	if(tipo!=='servicio')p.push(['Arriba de tu ficha',144,81,'h']);
+	if(tipo!=='servicio')p.push(['Tu ficha en la compu',144,81,'h']);
 	return p.map(function(x){return '<div class="clg-p"><div class="clg-pi" data-p="'+x[3]+'" style="width:'+x[1]+'px;height:'+x[2]+'px"></div><span class="clg-pl">'+x[0]+'</span></div>';}).join('');
 }
-document.querySelectorAll('script.clg-datos').forEach(function(sd){
+function iniciar(){document.querySelectorAll('script.clg-datos').forEach(function(sd){
 	var d;try{d=JSON.parse(sd.textContent);}catch(e){return;}
 	var raiz=sd.previousElementSibling;while(raiz&&!(raiz.classList&&raiz.classList.contains('clf')))raiz=raiz.previousElementSibling;
-	if(!raiz)return;
+	if(!raiz||raiz.dataset.clg)return;raiz.dataset.clg='1';
 	var slot=raiz.querySelector('.clf-slot[data-slot="principal"]');if(!slot||slot.querySelector('.clg'))return;
 	var lbl=slot.querySelector('.clf-ayuda')||slot.querySelector('.clf-lbl');
 	lbl.insertAdjacentHTML('afterend',guia(d.tipo));
@@ -143,7 +143,7 @@ document.querySelectorAll('script.clg-datos').forEach(function(sd){
 			var m=[];
 			if(vertical){
 				if(d.tipo==='servicio')m.push('Esta foto es vertical: en tu tarjeta se pierde arriba y abajo. Si podés, subí una acostada o cuadrada.');
-				else if(OTRA)m.push('Esta foto es vertical: arriba de tu ficha se ve entera, pero en tu tarjeta usamos otra de tus fotos que es horizontal (la que ves en «Tarjeta»). Si querés elegir vos, subí acá una con el celular acostado.');
+				else if(OTRA)m.push('Esta foto es vertical: en tu ficha se ve, pero en tu tarjeta usamos otra de tus fotos que es horizontal (la que ves en «Tarjeta»). Si querés elegir vos, subí acá una con el celular acostado.');
 				else m.push('Esta foto es vertical: en tu tarjeta se pierde más de la mitad. Mejor una con el celular acostado. Si subís una horizontal en tus otras fotos, la tarjeta va a usar esa.');
 			}
 			if(mayor&&mayor<1200)m.push('Esta foto es chica ('+W+' × '+H+' px) y puede verse borrosa en pantallas grandes. Si tenés el original, subilo (por WhatsApp, mandalo como documento).');
@@ -153,7 +153,8 @@ document.querySelectorAll('script.clg-datos').forEach(function(sd){
 	}
 	new MutationObserver(function(){pintar();}).observe(caja,{childList:true});
 	pintar();
-});
+});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();
 </script>
 	<?php
