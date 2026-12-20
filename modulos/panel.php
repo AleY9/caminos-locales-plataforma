@@ -1686,7 +1686,7 @@ add_shortcode( 'cl_panel_vista', function () {
 .clv-breve{font-size:15px;line-height:1.45;color:#3d4b49;margin:0}
 .clv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .clv-chip{padding:4px 10px;border-radius:999px;background:#e3ece9;color:#1f4645;font-size:13px;font-weight:700}
-.clv-link{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid #1f4645;color:#1f4645;font-weight:700;text-decoration:none;background:#fff}
+.clv-link{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;text-align:center;line-height:1.3;border-radius:12px;border:1px solid #1f4645;color:#1f4645;font-weight:700;text-decoration:none;background:#fff}
 .clv-box{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
 .clv-h{font-family:Montserrat,sans-serif;font-weight:700;font-size:17px;color:#1f4645;margin:0 0 6px}
 .clv-row{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
