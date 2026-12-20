@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.10 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.11 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,17 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.11
+* Panel, foto principal (emprendimiento, alojamiento, experiencia y «Foto o logo» de la ficha compacta):
+  guía con dibujos de los tres formatos (horizontal ideal, cuadrada sirve, vertical tachada), zona segura
+  («lo importante en el centro, con aire alrededor») y «Así se ve en la web» con el mismo recorte que la
+  tarjeta, «Más alojamientos» y arriba de la ficha. Avisos al subir si la foto es vertical o chica
+  (lado mayor menor a 1200 px; 600 en la ficha compacta). Textos de ayuda de la foto principal más cortos (includes/guia-fotos.php).
+* Tarjetas: si la foto principal es vertical, la tarjeta usa la primera foto horizontal de la galería de la
+  ficha (o la primera casi cuadrada). La ficha sigue con la foto principal. Solo en bucles de Bricks y en
+  «Entradas relacionadas»; no en servicios (includes/fotos-tarjeta.php). Sin cambios en Bricks. También las
+  tarjetas de experiencias que arma el código (próximas experiencias del emprendimiento y «Ver cómo queda»).
+
 1.6.10
 * Panel: al guardar una descripción (emprendimiento, alojamiento o experiencia) se conservan los enlaces que
   ya tenía, si su texto sigue estando. Antes se perdían. Desde el panel no se agregan enlaces nuevos.
