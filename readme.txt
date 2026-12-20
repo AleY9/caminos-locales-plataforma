@@ -48,7 +48,7 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   guía con dibujos de los tres formatos (horizontal ideal, cuadrada sirve, vertical tachada), zona segura
   («lo importante en el centro, con aire alrededor») y «Así se ve en la web» con el mismo recorte que la
   tarjeta, «Más alojamientos» y arriba de la ficha. Avisos al subir si la foto es vertical o chica
-  (lado mayor menor a 1200 px). Textos de ayuda de la foto principal más cortos (includes/guia-fotos.php).
+  (lado mayor menor a 1200 px; 600 en la ficha compacta). Textos de ayuda de la foto principal más cortos (includes/guia-fotos.php).
 * Tarjetas: si la foto principal es vertical, la tarjeta usa la primera foto horizontal de la galería de la
   ficha (o la primera casi cuadrada). La ficha sigue con la foto principal. Solo en bucles de Bricks y en
   «Entradas relacionadas»; no en servicios (includes/fotos-tarjeta.php). Sin cambios en Bricks. También las

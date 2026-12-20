@@ -8,7 +8,7 @@
  * - «Así se ve»: la foto con el mismo recorte que en la web (tarjeta 5:4, «Más alojamientos» 1:1,
  *   arriba de la ficha 16:9; si es vertical, entera sobre fondo difuminado, como el hero).
  * - Avisos al subir: foto vertical (y la foto horizontal de la galería que va a usar la tarjeta, includes/fotos-tarjeta.php)
- *   y foto chica (lado mayor menor a 1200 px).
+ *   y foto chica (lado mayor menor a 1200 px; 600 en la ficha compacta).
  *
  * No toca los tres módulos de fotos: se agrega a la salida de sus shortcodes y trabaja sobre su HTML
  * (.clf-slot[data-slot="principal"]). Las medidas del archivo original se leen al elegirlo (antes de achicarlo).
@@ -146,7 +146,7 @@ function iniciar(){document.querySelectorAll('script.clg-datos').forEach(functio
 				else if(OTRA)m.push('Esta foto es vertical: en tu ficha se ve, pero en tu tarjeta usamos otra de tus fotos que es horizontal (la que ves en «Tarjeta»). Si querés elegir vos, subí acá una con el celular acostado.');
 				else m.push('Esta foto es vertical: en tu tarjeta se pierde más de la mitad. Mejor una con el celular acostado. Si subís una horizontal en tus otras fotos, la tarjeta va a usar esa.');
 			}
-			if(mayor&&mayor<1200)m.push('Esta foto es chica ('+W+' × '+H+' px) y puede verse borrosa en pantallas grandes. Si tenés el original, subilo (por WhatsApp, mandalo como documento).');
+			if(mayor&&mayor<(d.tipo==='servicio'?600:1200))m.push('Esta foto es chica ('+W+' × '+H+' px) y puede verse borrosa en pantallas grandes. Si tenés la foto original (no la que te llegó por WhatsApp), subí esa.');
 			aviso.textContent=m.join(' ');aviso.hidden=!m.length;
 		};
 		i.src=url;
