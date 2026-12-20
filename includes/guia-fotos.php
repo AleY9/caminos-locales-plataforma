@@ -84,12 +84,18 @@ function cl_guia_fotos_recursos() {
 .clg-pi.clg-entera::before{content:"";position:absolute;inset:-12px;background:inherit;background-size:cover;filter:blur(8px) brightness(.8)}
 .clg-pi.clg-entera::after{content:"";position:absolute;inset:0;background:var(--clg-img) right 8% center/contain no-repeat}
 .clg-pl{font-size:12px;color:#5b6a68}
-.clg-aviso{background:#fff6dc;color:#5c4a12;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.4}
+.clg-aviso{display:flex;flex-direction:column;gap:6px;background:#fdf0d5;color:#4a3a0c;border:1.5px solid #e0a43a;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45}
+.clg-aviso p{margin:0}
+.clg-aviso strong{color:#7a4f06}
+.clg-aviso strong::before{content:"⚠ "}
 .clg-aviso[hidden]{display:none}
 .clg-fila{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
-.clg-mini{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#2f5a29;background:#eef4ea;border-radius:999px;padding:3px 10px 3px 8px}
+.clg-mini{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 5px;font-size:13px;font-weight:700;color:#2f5a29;background:#eef4ea;border-radius:999px;padding:3px 10px 3px 8px}
 .clg-mini i{display:inline-block;border:1.5px solid #5b8a4e;border-radius:2px;background:#fff}
+.clg-mini b{display:inline-flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
 .clg-mini span{font-weight:400;color:#3d4b49}
+.clg-mini span::before{content:"· "}
+@media(max-width:520px){.clg-mini{border-radius:12px;padding:5px 10px}.clg-mini span{flex-basis:100%}.clg-mini span::before{content:""}}
 </style>
 <script>
 (function(){
@@ -121,8 +127,8 @@ function galerias(raiz,tipo){
 		var h=sec.querySelector(':scope > .clf-h');
 		if(!h||sec.querySelector('.clg-mini')||!sec.querySelector('.clf-grilla .clf-slot[data-slot^="pres"],.clf-grilla .clf-slot[data-slot^="act"],.clf-grilla .clf-slot[data-slot^="g"]'))return;
 		var fila=document.createElement('div');fila.className='clg-fila';h.parentNode.insertBefore(fila,h);fila.appendChild(h);
-		var extra=tipo==='servicio'?'':' <span>· al tocarlas se ven enteras</span>';
-		fila.insertAdjacentHTML('beforeend','<span class="clg-mini" title="Horizontal, cuadrada o vertical: los tres formatos sirven. En la ficha se ven recortadas en la grilla y enteras al tocarlas."><i style="width:16px;height:12px"></i><i style="width:12px;height:12px"></i><i style="width:9px;height:14px"></i>✓ Los tres formatos sirven'+extra+'</span>');
+		var extra=tipo==='servicio'?'':'<span>al tocarlas se ven enteras</span>';
+		fila.insertAdjacentHTML('beforeend','<span class="clg-mini" title="Horizontal, cuadrada o vertical: los tres formatos sirven. En la ficha se ven recortadas en la grilla y enteras al tocarlas."><b><i style="width:16px;height:12px"></i><i style="width:12px;height:12px"></i><i style="width:9px;height:14px"></i>✓ Los tres formatos sirven</b>'+extra+'</span>');
 	});
 }
 function iniciar(){document.querySelectorAll('script.clg-datos').forEach(function(sd){
@@ -159,12 +165,12 @@ function iniciar(){document.querySelectorAll('script.clg-datos').forEach(functio
 			});
 			var m=[];
 			if(vertical){
-				if(d.tipo==='servicio')m.push('Esta foto es vertical: en tu tarjeta se pierde arriba y abajo. Si podés, subí una acostada o cuadrada.');
-				else if(OTRA)m.push('Esta foto es vertical: en tu ficha se ve, pero en tu tarjeta usamos otra de tus fotos que es horizontal (la que ves en «Tarjeta»). Si querés elegir vos, subí acá una con el celular acostado.');
-				else m.push('Esta foto es vertical: en tu tarjeta se pierde más de la mitad. Mejor una con el celular acostado. Si subís una horizontal en tus otras fotos, la tarjeta va a usar esa.');
+				if(d.tipo==='servicio')m.push(['Foto vertical','En tu tarjeta se pierde arriba y abajo. Si podés, subí una acostada o cuadrada.']);
+				else if(OTRA)m.push(['Foto vertical','En tu ficha se ve, pero en tu tarjeta usamos otra de tus fotos que es horizontal (la que ves en «Tarjeta»). Si querés elegir vos, subí acá una con el celular acostado.']);
+				else m.push(['Foto vertical','En tu tarjeta se pierde más de la mitad. Mejor una con el celular acostado. Si subís una horizontal en tus otras fotos, la tarjeta va a usar esa.']);
 			}
-			if(mayor&&mayor<(d.tipo==='servicio'?600:1200))m.push('Esta foto es chica ('+W+' × '+H+' px) y puede verse borrosa en pantallas grandes. Si tenés la foto original (no la que te llegó por WhatsApp), subí esa.');
-			aviso.textContent=m.join(' ');aviso.hidden=!m.length;
+			if(mayor&&mayor<(d.tipo==='servicio'?600:1200))m.push(['Foto chica','Mide '+W+' × '+H+' px y puede verse borrosa en pantallas grandes. Si tenés la foto original (no la que te llegó por WhatsApp), subí esa.']);
+			aviso.textContent='';m.forEach(function(x){var p=document.createElement('p'),b=document.createElement('strong');b.textContent=x[0]+'.';p.appendChild(b);p.appendChild(document.createTextNode(' '+x[1]));aviso.appendChild(p);});aviso.hidden=!m.length;
 		};
 		i.src=url;
 	}
