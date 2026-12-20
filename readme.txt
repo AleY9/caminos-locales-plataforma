@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.12 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.13 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,9 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.13
+* Panel, galerías: la píldora dice «✓ Los tres formatos sirven» (antes «Las tres sirven»).
+
 1.6.12
 * Panel, galerías (El lugar, Actividades, Más fotos del alojamiento y de la experiencia, Fotos de tu trabajo):
   al lado del título, una píldora con los tres formatos «✓ Las tres sirven · al tocarlas se ven enteras».
