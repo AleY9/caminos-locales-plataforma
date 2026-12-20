@@ -8,7 +8,7 @@
  * - «Así se ve»: la foto con el mismo recorte que en la web (tarjeta 5:4, «Más alojamientos» 1:1,
  *   arriba de la ficha 16:9; si es vertical, entera sobre fondo difuminado, como el hero).
  * - 1.6.12: en las galerías (El lugar, Actividades, Más fotos, Fotos de tu trabajo), al lado del título, una píldora
- *   «✓ Las tres sirven · al tocarlas se ven enteras» (las miniaturas se recortan, el visor las muestra enteras).
+ *   «✓ Los tres formatos sirven · al tocarlas se ven enteras» (las miniaturas se recortan, el visor las muestra enteras).
  * - Avisos al subir: foto vertical (y la foto horizontal de la galería que va a usar la tarjeta, includes/fotos-tarjeta.php)
  *   y foto chica (lado mayor menor a 1200 px; 600 en la ficha compacta).
  *
@@ -122,7 +122,7 @@ function galerias(raiz,tipo){
 		if(!h||sec.querySelector('.clg-mini')||!sec.querySelector('.clf-grilla .clf-slot[data-slot^="pres"],.clf-grilla .clf-slot[data-slot^="act"],.clf-grilla .clf-slot[data-slot^="g"]'))return;
 		var fila=document.createElement('div');fila.className='clg-fila';h.parentNode.insertBefore(fila,h);fila.appendChild(h);
 		var extra=tipo==='servicio'?'':' <span>· al tocarlas se ven enteras</span>';
-		fila.insertAdjacentHTML('beforeend','<span class="clg-mini" title="Horizontal, cuadrada o vertical: las tres sirven. En la ficha se ven recortadas en la grilla y enteras al tocarlas."><i style="width:16px;height:12px"></i><i style="width:12px;height:12px"></i><i style="width:9px;height:14px"></i>✓ Las tres sirven'+extra+'</span>');
+		fila.insertAdjacentHTML('beforeend','<span class="clg-mini" title="Horizontal, cuadrada o vertical: los tres formatos sirven. En la ficha se ven recortadas en la grilla y enteras al tocarlas."><i style="width:16px;height:12px"></i><i style="width:12px;height:12px"></i><i style="width:9px;height:14px"></i>✓ Los tres formatos sirven'+extra+'</span>');
 	});
 }
 function iniciar(){document.querySelectorAll('script.clg-datos').forEach(function(sd){
