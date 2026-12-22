@@ -77,6 +77,7 @@ function clp_aviso_campo( $c ) {
 		'telefono_contacto'                       => 'teléfono',
 		'email-emp'                               => 'email',
 		'url_sitio_web'                           => 'sitio web',
+		'texto_sitio_web'                         => 'texto del botón del sitio web',
 		'instagramemp'                            => 'Instagram',
 		'facebookemp'                             => 'Facebook',
 		'servicio_publico'                        => 'quién lo ve',

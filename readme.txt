@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.18 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.19 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,11 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.19
+* Panel, Contacto: «¿Qué dice el botón?», debajo de «Sitio web» (aparece si hay una web cargada). Para cuando el
+  enlace es una nota, un video o un catálogo: «Mirá la nota», «Mirá el video», «Mirá el catálogo». Sin tocar nada,
+  el botón sigue diciendo «Visitá nuestro sitio Web».
+
 1.6.18
 * Fichas de emprendimientos: vuelve el botón «Visitá nuestro sitio Web» en los que cargaron su web desde el panel.
   El panel guardaba el dato en otro formato y el botón no aparecía. Las fichas ya guardadas se corrigen solas al

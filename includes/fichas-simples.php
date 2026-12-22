@@ -218,6 +218,12 @@ add_action( 'wp_footer', function () {
 	if (paso === 'contacto') {
 		// Qué datos se muestran (web y directorio de la red): plegado, porque por defecto se muestra todo.
 		plegar(['clcvis', 'clhcvi'], 'Qué datos se muestran en la web', '(todos, salvo que desmarques)', '', false);
+		// Texto del botón de la web (1.6.19): solo si hay una web cargada.
+		var web = g('clweb'), wt = g('clwtex'), wi = web && web.querySelector('input');
+		if (wt && wi) {
+			var verWt = function(){ wt.style.display = wi.value.trim() ? '' : 'none'; };
+			wi.addEventListener('input', verWt); verWt();
+		}
 		// Email (1.6.8): el aviso de revisión solo si la revisión está prendida.
 		var hm = g('clhmai'), p = hm && hm.querySelector('p');
 		if (T !== 'completa') {
