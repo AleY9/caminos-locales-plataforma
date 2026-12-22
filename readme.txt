@@ -44,9 +44,9 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
 
 == Cambios ==
 1.6.18
-* Fichas: vuelve el botón «Visitá nuestro sitio Web» en los emprendimientos que cargaron su web desde el panel (y en
-  sus alojamientos). El panel guardaba el dato en otro formato y el botón no aparecía. Las fichas ya guardadas se
-  corrigen solas al actualizar. Si la web está oculta en Contacto, el botón no se muestra.
+* Fichas de emprendimientos: vuelve el botón «Visitá nuestro sitio Web» en los que cargaron su web desde el panel.
+  El panel guardaba el dato en otro formato y el botón no aparecía. Las fichas ya guardadas se corrigen solas al
+  actualizar. Si la web está oculta en Contacto, el botón no se muestra.
 * Actualizaciones: «Volver a comprobar» encuentra la versión nueva a la primera.
 
 1.6.17
