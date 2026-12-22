@@ -21,7 +21,7 @@ function cl_vn_youtube( $url ) {
 // Al guardar: los formatos de YouTube que el reproductor no reconoce pasan a la dirección común.
 function cl_vn_normalizar( $url ) {
 	$id = cl_vn_youtube( $url );
-	return $id && ! preg_match( '#(youtu\.be/|/watch\?)#i', $url ) ? 'https://www.youtube.com/watch?v=' . $id : $url;
+	return $id && ! preg_match( '#(youtu\.be/|/watch\?v=)#i', $url ) ? 'https://www.youtube.com/watch?v=' . $id : $url;
 }
 
 function cl_vn_url() {
@@ -40,7 +40,10 @@ function cl_vn_tipo() {
 }
 
 function cl_vn_texto() {
-	return 'nota-video' === cl_vn_tipo() ? 'Mirá el video' : 'Mirá la nota';
+	if ( 'nota-video' === cl_vn_tipo() ) {
+		return 'Mirá el video';
+	}
+	return preg_match( '#(^|\.)(instagram|facebook)\.com$#', cl_vn_sitio() ) ? 'Mirá la publicación' : 'Mirá la nota';
 }
 
 // «teledoce.com»
