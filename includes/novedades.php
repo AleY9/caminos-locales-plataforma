@@ -31,6 +31,10 @@ function cl_novedades() {
 			'fecha'  => '2026-12-07',
 			'campos' => array( 'clevep' ),
 		),
+		'video-nota' => array( // 1.6.19: el campo de video acepta notas (Presentación)
+			'fecha'  => '2026-12-22',
+			'campos' => array( 'clvide' ),
+		),
 	);
 }
 

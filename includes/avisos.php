@@ -59,7 +59,7 @@ function clp_aviso_campo( $c ) {
 		'contenido'                               => 'descripción',
 		'breve_descripcion'                       => 'descripción breve',
 		'quienes_somos'                           => 'quiénes somos',
-		'url_video_emprendimiento'                => 'video',
+		'url_video_emprendimiento'                => 'video o nota',
 		'rubros'                                  => 'qué ofrecés',
 		'categorias'                              => 'qué se puede hacer',
 		'actividades_descripcion'                 => 'actividades',

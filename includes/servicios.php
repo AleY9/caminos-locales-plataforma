@@ -664,7 +664,7 @@ add_action( 'wp_footer', function () {
 	if (CO) {
 		// 1.4.0: los campos de «Otros datos» ya no hacen falta (ese paso no está en la ficha compacta); clhred
 		// también es el título del directorio en Contacto y no se tiene que ocultar.
-		['clhqui','clquie','clvide'].forEach(function(id){ ver(id, false); });
+		['clhqui','clquie','clvide','clhvid'].forEach(function(id){ ver(id, false); });
 		var hd = g('clhdes');
 		if (hd) {
 			hd.innerHTML = '<p style="font-size:15px;line-height:1.5;color:#3d4b49;background:#fbfaf6;border:1px solid #e0dacd;border-radius:12px;padding:10px 14px;margin:0">Alcanza con <strong>dos o tres oraciones</strong>: qué hacés, dónde y cómo trabajás. La primera es la que se ve en tu tarjeta. Ej.: <em>«Hago viandas y picnics con verduras de la huerta. Entrego en Aiguá y Villa Serrana con un día de aviso.»</em></p>';

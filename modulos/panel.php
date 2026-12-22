@@ -926,10 +926,16 @@ function cl_panel_limpiar( $campo, $valor ) {
 			}
 			break;
 		case 'video':
-			$v = trim( esc_url_raw( $valor, array( 'https' ) ) );
-			if ( '' !== $v && ! preg_match( '#^https://(www\.)?(youtube\.com|youtu\.be|vimeo\.com)/#i', $v ) ) {
-				return array( null, 'El video tiene que ser un enlace de YouTube o Vimeo.' );
+			// 1.6.19: un video o una nota (cualquier enlace). Cómo se ve: includes/video-nota.php.
+			$v = trim( $valor );
+			if ( '' !== $v && ! preg_match( '#^https?://#i', $v ) ) {
+				$v = 'https://' . $v;
 			}
+			$v = esc_url_raw( $v, array( 'http', 'https' ) );
+			if ( '' !== trim( $valor ) && ( '' === $v || ! wp_http_validate_url( $v ) ) ) {
+				return array( null, 'El enlace del video o la nota no es válido. Copialo entero y pegalo de nuevo.' );
+			}
+			$v = function_exists( 'cl_vn_normalizar' ) ? cl_vn_normalizar( $v ) : $v;
 			break;
 		default:
 			return array( null, '' );
