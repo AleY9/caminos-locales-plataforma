@@ -94,6 +94,10 @@ add_filter( 'get_post_metadata', function ( $valor, $id, $clave, $single ) {
 	if ( null === $campos ) {
 		$campos = array_keys( cl_contacto_campos() );
 	}
+	// 1.6.18: con la web oculta, «Cuenta con sitio web» vale «No»: si no, quedaría el botón sin enlace.
+	if ( 'cuenta_con_sitio_web' === $clave && cl_contacto_filtrar() && 'emprendimientos' === get_post_type( $id ) && ! cl_contacto_visible( $id, 'url_sitio_web' ) ) {
+		return array( 'No' );
+	}
 	if ( ! in_array( $clave, $campos, true ) || ! cl_contacto_filtrar() || 'emprendimientos' !== get_post_type( $id ) ) {
 		return $valor;
 	}
@@ -127,6 +131,31 @@ add_action( 'init', function () {
 		}
 	}
 	update_option( 'cl_contacto_migrado', CLP_VERSION, false );
+}, 32 );
+
+// Una vez (1.6.18): el panel guardaba «Cuenta con sitio web» como 1/0 en lugar de «Sí»/«No». Se corrigen solo esos
+// valores (y los vacíos con web cargada); un «No» elegido a mano queda como está.
+add_action( 'init', function () {
+	if ( get_option( 'cl_sitio_web_1618' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	update_option( 'cl_sitio_web_1618', CLP_VERSION, false );
+	$ids     = get_posts( array( 'post_type' => 'emprendimientos', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) );
+	$cambios = 0;
+	foreach ( $ids as $id ) {
+		$hay   = metadata_exists( 'post', $id, 'cuenta_con_sitio_web' );
+		$valor = (string) get_post_meta( $id, 'cuenta_con_sitio_web', true );
+		$url   = trim( (string) get_post_meta( $id, 'url_sitio_web', true ) );
+		if ( in_array( $valor, array( 'Sí', 'No' ), true ) || ( ! $hay && '' === $url ) ) {
+			continue;
+		}
+		$obj = get_field_object( 'cuenta_con_sitio_web', $id, false, false );
+		update_field( $obj && ! empty( $obj['key'] ) ? $obj['key'] : 'cuenta_con_sitio_web', '' !== $url ? 'Sí' : 'No', $id );
+		++$cambios;
+	}
+	if ( $cambios ) {
+		do_action( 'litespeed_purge_all' );
+	}
 }, 32 );
 
 // ======================================================================

@@ -570,7 +570,9 @@ function cl_panel_escribir( $campo, $valor, $id ) {
 	$obj = get_field_object( $campo, $id, false, false );
 	update_field( $obj && ! empty( $obj['key'] ) ? $obj['key'] : $campo, $valor, $id );
 	if ( 'url_sitio_web' === $campo ) {
-		update_field( 'cuenta_con_sitio_web', '' !== $valor ? 1 : 0, $id ); // Se completa solo según haya URL.
+		// Se completa solo según haya URL. 1.6.18: «Sí»/«No», como el campo (antes 1/0, y el botón no aparecía).
+		$cuenta = get_field_object( 'cuenta_con_sitio_web', $id, false, false );
+		update_field( $cuenta && ! empty( $cuenta['key'] ) ? $cuenta['key'] : 'cuenta_con_sitio_web', '' !== (string) $valor ? 'Sí' : 'No', $id );
 	}
 }
 
