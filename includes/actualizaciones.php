@@ -163,11 +163,12 @@ add_filter( 'plugins_api', function ( $res, $action, $args ) {
 }, 10, 3 );
 
 // «Volver a comprobar» en Actualizaciones consulta GitHub en el momento.
+// Prioridad 1 (1.6.18): tiene que borrar lo guardado antes de que WordPress busque versiones (prioridad 10).
 add_action( 'load-update-core.php', function () {
 	if ( isset( $_GET['force-check'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		delete_site_transient( 'clp_ultima_release' );
 	}
-} );
+}, 1 );
 
 // Después de actualizar, olvidar lo guardado.
 add_action( 'upgrader_process_complete', function ( $upgrader, $opciones ) {
