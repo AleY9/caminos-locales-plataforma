@@ -165,7 +165,7 @@ require_once CLP_DIR . 'includes/novedades.php';
 require_once CLP_DIR . 'includes/aviso-email.php';
 require_once CLP_DIR . 'includes/fotos-tarjeta.php';
 require_once CLP_DIR . 'includes/guia-fotos.php';
-require_once CLP_DIR . 'includes/boton-web.php';
+require_once CLP_DIR . 'includes/video-nota.php';
 
 register_activation_hook( __FILE__, function () {
 	delete_site_transient( 'update_plugins' );

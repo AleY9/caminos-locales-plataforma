@@ -525,9 +525,6 @@ function cl_panel_leer( $campo, $id ) {
 		return $ids;
 	}
 	$v = get_field( $campo, $id, false );
-	if ( 'texto_sitio_web' === $campo && ( ! is_string( $v ) || '' === $v ) && ! empty( $r['opciones'] ) ) {
-		return $r['opciones'][0]; // 1.6.19: sin elegir, el texto de siempre (y guardar Contacto no cuenta como cambio).
-	}
 	if ( 'opciones' === $r['tipo'] ) {
 		$v = array_values( array_intersect( $r['opciones'], (array) maybe_unserialize( $v ) ) );
 		return $v;
@@ -664,7 +661,6 @@ function cl_panel_campos_permitidos() {
 		'telefono_contacto'             => array( 'tipo' => 'tel', 'max' => 30 ),
 		'email-emp'                     => array( 'tipo' => 'email', 'max' => 100 ),
 		'url_sitio_web'                 => array( 'tipo' => 'url', 'max' => 300 ),
-		'texto_sitio_web'               => array( 'tipo' => 'opcion', 'opciones' => function_exists( 'cl_web_textos' ) ? cl_web_textos() : array() ), // 1.6.19
 		'instagramemp'                  => array( 'tipo' => 'instagram', 'max' => 200 ),
 		'facebookemp'                   => array( 'tipo' => 'facebook', 'max' => 300 ),
 		'persona_contacto'              => array( 'tipo' => 'texto', 'max' => 80 ), // 1.3.0, directorio de la red
@@ -732,7 +728,6 @@ function cl_panel_pasos() {
 			'cltele' => 'telefono_contacto',
 			'clmail' => 'email-emp',
 			'clweb'  => 'url_sitio_web',
-			'clwtex' => 'texto_sitio_web', // 1.6.19
 			'clinst' => 'instagramemp',
 			'clface' => 'facebookemp',
 			'clpers' => 'persona_contacto', // 1.3.0
@@ -931,10 +926,16 @@ function cl_panel_limpiar( $campo, $valor ) {
 			}
 			break;
 		case 'video':
-			$v = trim( esc_url_raw( $valor, array( 'https' ) ) );
-			if ( '' !== $v && ! preg_match( '#^https://(www\.)?(youtube\.com|youtu\.be|vimeo\.com)/#i', $v ) ) {
-				return array( null, 'El video tiene que ser un enlace de YouTube o Vimeo.' );
+			// 1.6.19: un video o una nota (cualquier enlace). Cómo se ve: includes/video-nota.php.
+			$v = trim( $valor );
+			if ( '' !== $v && ! preg_match( '#^https?://#i', $v ) ) {
+				$v = 'https://' . $v;
 			}
+			$v = esc_url_raw( $v, array( 'http', 'https' ) );
+			if ( '' !== trim( $valor ) && ( '' === $v || ! wp_http_validate_url( $v ) ) ) {
+				return array( null, 'El enlace del video o la nota no es válido. Copialo entero y pegalo de nuevo.' );
+			}
+			$v = function_exists( 'cl_vn_normalizar' ) ? cl_vn_normalizar( $v ) : $v;
 			break;
 		default:
 			return array( null, '' );
