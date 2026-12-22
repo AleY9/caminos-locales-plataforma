@@ -3,8 +3,8 @@
  * Video o nota del emprendimiento (1.6.19).
  *
  * El campo «Video» de Presentación (clvide → url_video_emprendimiento) acepta también una nota u otro enlace que
- * cuente el proyecto. El sitio decide cómo mostrarlo, siempre en el mismo lugar de la ficha (después de «¿Quiénes
- * somos?»): video de YouTube o Vimeo → reproductor (gjiqzh); cualquier otro enlace → tarjeta que lo abre (vnota0).
+ * cuente el proyecto. El sitio decide cómo mostrarlo, dentro de «¿Quiénes somos?»: video de YouTube o Vimeo →
+ * reproductor, después de la foto (gjiqzh); cualquier otro enlace → tarjeta que lo abre, debajo del texto (vnota0).
  * «Sitio web» (Contacto) queda para la web propia.
  *
  * Bricks: {echo:cl_vn_tipo} → 'video', 'nota' o 'nota-video' (video que no se puede mostrar en la ficha: Instagram,

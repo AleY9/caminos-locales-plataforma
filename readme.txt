@@ -45,8 +45,8 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
 == Cambios ==
 1.6.19
 * Panel, Presentación: el campo de video pasa a ser «Video o nota sobre tu proyecto» y acepta cualquier enlace. Si es
-  de YouTube o Vimeo se ve el video en la ficha; si es una nota u otro sitio, una tarjeta («Mirá la nota») en el
-  mismo lugar. «Sitio web», en Contacto, queda para la web propia.
+  de YouTube o Vimeo se ve el video en la ficha; si es una nota u otro sitio, una tarjeta («Mirá la nota»)
+  debajo de «¿Quiénes somos?». «Sitio web», en Contacto, queda para la web propia.
 
 1.6.18
 * Fichas de emprendimientos: vuelve el botón «Visitá nuestro sitio Web» en los que cargaron su web desde el panel.
