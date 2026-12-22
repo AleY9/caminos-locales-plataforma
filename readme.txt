@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.16 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.17 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,11 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.17
+* Las fotos que se ven al abrir cada página cargan antes en la primera visita, como en las fichas (1.6.16): la foto
+  de Inicio, la de las entradas del blog, las primeras tarjetas de Emprendimientos, Alojamientos, Experiencias,
+  Servicios locales y Blog, las primeras de cada categoría o región, y el logo de las fichas compactas.
+
 1.6.16
 * Fichas (emprendimiento, alojamiento y experiencia): la foto principal aparece antes en la primera visita. Ya no
   espera al resto de la página (sin carga diferida y con precarga), se usa una medida más liviana según la pantalla
