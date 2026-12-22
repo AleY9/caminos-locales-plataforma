@@ -96,7 +96,7 @@ add_filter( 'get_post_metadata', function ( $valor, $id, $clave, $single ) {
 	}
 	// 1.6.18: con la web oculta, «Cuenta con sitio web» vale «No»: si no, quedaría el botón sin enlace.
 	if ( 'cuenta_con_sitio_web' === $clave && cl_contacto_filtrar() && 'emprendimientos' === get_post_type( $id ) && ! cl_contacto_visible( $id, 'url_sitio_web' ) ) {
-		return $single ? array( 'No' ) : array( array( 'No' ) );
+		return array( 'No' );
 	}
 	if ( ! in_array( $clave, $campos, true ) || ! cl_contacto_filtrar() || 'emprendimientos' !== get_post_type( $id ) ) {
 		return $valor;
