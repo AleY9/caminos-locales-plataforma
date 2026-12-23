@@ -408,6 +408,9 @@ function cl_ev_pasos() {
 			'clevma' => 'mascotas',             // 1.6.0 (includes/mascotas.php)
 			'clevmn' => 'mascotas_aclaracion',
 			'clevan' => 'animales_en_el_lugar',
+			'clevqp' => 'quienes_pueden',       // 1.6.20 (includes/conviene-saber.php)
+			'clevpe' => 'punto_de_encuentro',
+			'clevll' => 'si_llueve',
 		),
 	);
 }
@@ -479,6 +482,9 @@ function cl_ev_valor( $campo ) {
 		case 'mascotas':             // 1.6.0
 		case 'mascotas_aclaracion':
 		case 'animales_en_el_lugar':
+		case 'quienes_pueden':       // 1.6.20
+		case 'punto_de_encuentro':
+		case 'si_llueve':
 			return (string) get_post_meta( $id, $campo, true );
 	}
 	return '';
@@ -557,6 +563,12 @@ add_action( 'bricks/form/custom_action', function ( $form ) {
 	foreach ( array( 'clevmn' => 'mascotas_aclaracion', 'clevan' => 'animales_en_el_lugar' ) as $fid => $c ) {
 		if ( array_key_exists( 'form-field-' . $fid, $f ) ) {
 			$masc[ $c ] = array( trim( sanitize_text_field( $v( $fid ) ) ), 150 );
+		}
+	}
+	// 1.6.20: «Lo que conviene saber». Igual que mascotas: solo se tocan si el formulario los trae.
+	foreach ( cl_saber_campos() as $fid => $c ) {
+		if ( array_key_exists( 'form-field-' . $fid, $f ) ) {
+			$masc[ $c ] = array( trim( sanitize_text_field( $v( $fid ) ) ), cl_saber_largo() );
 		}
 	}
 	foreach ( $masc as $c => $x ) {
@@ -839,6 +851,7 @@ function cl_ev_chequeo( $id ) {
 		array( 'Precio', '' !== trim( (string) get_post_meta( $id, 'precio_de_la_actividad', true ) ), 'datos' ),
 		array( 'Más fotos', count( cl_ev_galeria( $id ) ) >= 1, 'fotos' ),
 		array( 'Mascotas', '' !== (string) get_post_meta( $id, 'mascotas', true ), 'datos', 'mascotas' ), // 1.6.0; 1.6.1: cuarto valor = novedad
+		array( 'Lo que conviene saber', cl_saber_hay( $id ), 'datos', 'conviene-saber' ), // 1.6.20
 	);
 	if ( cl_ev_en_otro_lugar( $id ) ) {
 		$suger[] = array( 'Mapa del lugar', '' !== trim( (string) get_post_meta( $id, 'ubicacion', true ) ), 'datos' );
@@ -1386,7 +1399,7 @@ add_action( 'wp_footer', function () {
 		var mostrar={clevfi:m==='unico'||m==='varios',clevff:m==='varios',clevhi:m==='unico'||m==='varios',clevhf:m==='unico'||m==='varios'};
 		Object.keys(mostrar).forEach(function(n){var g=grupo(n);if(g){g.style.display=mostrar[n]?'':'none';}});
 		var fi=grupo('clevfi');if(fi){var l=fi.querySelector('label');if(l){l.firstChild.nodeValue=m==='varios'?'Empieza el':'Fecha';}}
-		var ra=el('clevra');if(ra){ra.placeholder=m==='todo'?'Ej: Todos los sábados · Grupos de 6 o más, a coordinar':'Ej: Cupos limitados · Se suspende si llueve';}
+		var ra=el('clevra');if(ra){ra.placeholder=m==='todo'?'Ej: Todos los sábados · Grupos de 6 o más, a coordinar':'Ej: Cupos limitados · Con inscripción previa';}
 	}
 	f.querySelectorAll('input[name^="form-field-clevmo"]').forEach(function(r){r.addEventListener('change',ver);});
 	ver();

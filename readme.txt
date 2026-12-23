@@ -1,5 +1,5 @@
 === Caminos Locales Plataforma ===
-Versión: 1.6.19 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
+Versión: 1.6.20 · Requiere: WordPress 6.4+, PHP 8.0+, Advanced Custom Fields, Bricks
 
 Panel del emprendedor, fichas y funciones propias de caminoslocales.com. Reemplaza a los snippets
 «CL – …» de Code Snippets, con el mismo código: los emprendedores no notan nada.
@@ -43,6 +43,10 @@ Las funciones siguen con el prefijo cl_: Bricks no cambia.
   Los cambios llegan a producción como versión nueva del plugin.
 
 == Cambios ==
+1.6.20
+* Experiencias: «Lo que conviene saber». Tres preguntas opcionales en el panel (quiénes pueden venir, punto de encuentro, qué pasa si llueve); la ficha muestra solo lo contestado. Campos ACF quienes_pueden,
+  punto_de_encuentro y si_llueve (includes/conviene-saber.php). El bloque de la ficha va en Bricks.
+
 1.6.19
 * Panel, Presentación: el campo de video pasa a ser «Video o nota sobre tu proyecto» y acepta cualquier enlace. Si es
   de YouTube o Vimeo se ve el video en la ficha; si es una nota u otro sitio, una tarjeta («Mirá la nota»)

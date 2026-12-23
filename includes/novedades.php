@@ -35,6 +35,10 @@ function cl_novedades() {
 			'fecha'  => '2026-12-22',
 			'campos' => array( 'clvide' ),
 		),
+		'conviene-saber' => array( // 1.6.20: tres preguntas nuevas en experiencias
+			'fecha'  => '2026-12-23',
+			'campos' => array( 'clevqp' ),
+		),
 	);
 }
 
