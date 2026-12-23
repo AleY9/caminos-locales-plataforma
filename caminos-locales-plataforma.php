@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Caminos Locales Plataforma
  * Description:       Panel del emprendedor, fichas y funciones propias de caminoslocales.com (antes, snippets de Code Snippets).
- * Version:           1.6.19
+ * Version:           1.6.20
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Liquen Web
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CLP_VERSION', '1.6.19' );
+define( 'CLP_VERSION', '1.6.20' );
 define( 'CLP_FILE', __FILE__ );
 define( 'CLP_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -161,6 +161,7 @@ require_once CLP_DIR . 'includes/texto-alternativo.php';
 require_once CLP_DIR . 'includes/sesion-larga.php';
 require_once CLP_DIR . 'includes/ventana-visitar.php';
 require_once CLP_DIR . 'includes/mascotas.php';
+require_once CLP_DIR . 'includes/conviene-saber.php';
 require_once CLP_DIR . 'includes/novedades.php';
 require_once CLP_DIR . 'includes/aviso-email.php';
 require_once CLP_DIR . 'includes/fotos-tarjeta.php';
